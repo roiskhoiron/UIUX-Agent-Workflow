@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handover {{KODE}} · {{JUDUL_TIKET}}</title>
+  <link rel="stylesheet" href="../../prototypes/shared/tokens.css">
+  <link rel="stylesheet" href="../docs.css">
+</head>
+<body class="dok">
+  <header class="dok__kepala">
+    <a href="../../index.html">← Beranda</a>
+    <h1>{{KODE}} · {{JUDUL_TIKET}}</h1>
+    <p class="teks-redup">Halaman handover · {{PLATFORM}} {{LEBAR}} × {{TINGGI}} · <a href="../../prototypes/{{KODE}}/index.html">Prototipe penuh</a></p>
+  </header>
+  <main class="dok__isi">
+    <section>
+      <h2>Tujuan</h2>
+      <p>ISI: masalah pengguna yang diselesaikan tiket ini dan acceptance criteria-nya, satu paragraf.</p>
+    </section>
+
+    <section>
+      <h2>Layar dan state</h2>
+      <p>Tiap baris bisa dibuka langsung. Screenshot acuan ada di <code>docs/tickets/{{KODE}}/img/</code>.</p>
+      <table>
+        <thead><tr><th scope="col">Layar</th><th scope="col">State</th><th scope="col">Kapan muncul</th></tr></thead>
+        <tbody>
+<!-- state:mulai -->
+<!-- state:selesai -->
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Token yang dipakai</h2>
+      <p>Nama per platform ada di <a href="../tokens.html">halaman Token</a>. Token baru di tiket ini ditandai.</p>
+      <table>
+        <thead><tr><th scope="col">Token</th><th scope="col">Dipakai untuk</th><th scope="col">Baru?</th></tr></thead>
+        <tbody>
+          <tr><td><code>ISI</code></td><td>ISI</td><td>tidak</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Perilaku</h2>
+      <p>ISI: perpindahan state dan layar, validasi, teks antarmuka, gerak beserta durasinya (token <code>motion.duration.*</code>).</p>
+    </section>
+
+    <section>
+      <h2>Catatan per platform</h2>
+      <table>
+        <thead><tr><th scope="col">Platform</th><th scope="col">Catatan</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Android</th><td>ISI: padanan Material Design, hal yang berbeda dari prototipe.</td></tr>
+          <tr><th scope="row">iOS</th><td>ISI: padanan Human Interface Guidelines.</td></tr>
+          <tr><th scope="row">Web</th><td>ISI: titik lebar layar, perilaku keyboard.</td></tr>
+        </tbody>
+      </table>
+      <p class="teks-redup">Prototipe adalah rujukan, bukan kode produksi: developer menulis ulang di platformnya.</p>
+    </section>
+
+    <section>
+      <h2>Dokumen kerja</h2>
+      <!-- Daftar ini dibangkitkan tools/handover.py dari isi docs/tickets/{{KODE}}/. -->
+      <ul>
+<!-- dokumen:mulai -->
+<!-- dokumen:selesai -->
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

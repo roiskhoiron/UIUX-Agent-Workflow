@@ -1,0 +1,80 @@
+# Penerbitan ke GitHub Pages lewat branch gh-pages:
+#   push ke branch utama      -> akar situs (isi preview/ dipertahankan)
+#   PR dibuka/diperbarui      -> preview/<KODE>/  (KODE = bagian akhir nama branch, mis. design/UX-12 -> UX-12)
+#   PR ditutup atau di-merge  -> preview/<KODE>/ dihapus
+# Sekali saja oleh manusia: Settings -> Pages -> Source "Deploy from a branch", branch gh-pages, folder / (root).
+# Agen tidak mengubah pengaturan Pages dan tidak push ke gh-pages; yang menerbitkan adalah workflow ini.
+# PR dari fork tidak diterbitkan (token hanya-baca).
+name: Terbit
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+permissions:
+  contents: write
+concurrency:
+  group: terbit-gh-pages
+  cancel-in-progress: false
+jobs:
+  terbit:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: sumber
+      - name: Tentukan tujuan
+        id: tujuan
+        env:
+          CABANG: ${{ github.head_ref }}
+        run: |
+          if [ "${{ github.event_name }}" = push ]; then
+            echo "folder=" >> "$GITHUB_OUTPUT"
+          else
+            kode="${CABANG##*/}"
+            case "$kode" in
+              ''|.*|*[!A-Za-z0-9._-]*) echo "Nama branch '$CABANG' tidak berakhir dengan kode tiket yang sah" >&2; exit 1;;
+            esac
+            echo "folder=preview/$kode" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Siapkan branch gh-pages
+        run: |
+          git clone --quiet --depth 1 --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" situs 2>/dev/null || {
+            mkdir situs && cd situs && git init --quiet -b gh-pages
+            git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          }
+      - name: Salin situs
+        env:
+          FOLDER: ${{ steps.tujuan.outputs.folder }}
+          TUTUP: ${{ github.event.action == 'closed' }}
+        run: |
+          cd situs
+          if [ -z "$FOLDER" ]; then
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name preview -exec rm -rf {} +
+            tujuan=.
+          else
+            rm -rf "$FOLDER"
+            tujuan="$FOLDER"
+          fi
+          if [ "$TUTUP" != true ]; then
+            mkdir -p "$tujuan"
+            tar -C ../sumber --exclude=.git --exclude=.github --exclude=node_modules --exclude=laporan-uji --exclude=preview -cf - . | tar -C "$tujuan" -xf -
+          fi
+          touch .nojekyll
+      - name: Terbitkan
+        env:
+          FOLDER: ${{ steps.tujuan.outputs.folder }}
+        run: |
+          cd situs
+          git add -A
+          if git diff --cached --quiet; then echo "Tidak ada perubahan"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "terbit: ${FOLDER:-akar} dari ${GITHUB_SHA::7}"
+          git push --quiet origin gh-pages
+      - name: Alamat
+        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+        env:
+          FOLDER: ${{ steps.tujuan.outputs.folder }}
+        run: |
+          echo "Pratinjau: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/$FOLDER/" >> "$GITHUB_STEP_SUMMARY"

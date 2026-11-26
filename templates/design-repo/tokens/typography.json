@@ -1,0 +1,26 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "base": { "$value": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"] }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "bold": { "$value": 700 }
+    },
+    "size": {
+      "$type": "dimension",
+      "caption": { "$value": "12px" },
+      "body": { "$value": "16px" },
+      "title": { "$value": "20px" },
+      "headline": { "$value": "28px" }
+    },
+    "line": {
+      "$type": "number",
+      "tight": { "$value": 1.25 },
+      "normal": { "$value": 1.5 }
+    }
+  }
+}

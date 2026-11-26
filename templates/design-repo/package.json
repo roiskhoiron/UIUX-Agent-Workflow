@@ -1,0 +1,17 @@
+{
+  "name": "design-prototypes",
+  "private": true,
+  "description": "Repo prototipe UI/UX: token, prototipe per tiket, dan situs dokumentasi handover.",
+  "scripts": {
+    "tokens": "style-dictionary build --config style-dictionary.config.mjs && node tools/sync-tokens.cjs",
+    "tokens:check": "npm run tokens && git diff --exit-code -- build prototypes/shared/tokens.css docs/tokens.html",
+    "serve": "npx serve .",
+    "test:states": "node tools/test-states.cjs",
+    "test:a11y": "node tools/a11y-check.cjs",
+    "lint": "python3 tools/lint-tokens.py && python3 tools/check-links.py && python3 tools/update-index.py --check"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0",
+    "style-dictionary": "^4.3.0"
+  }
+}

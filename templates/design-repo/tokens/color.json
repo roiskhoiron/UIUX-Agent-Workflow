@@ -1,0 +1,65 @@
+{
+  "color": {
+    "$type": "color",
+    "base": {
+      "white": { "$value": "#ffffff" },
+      "gray": {
+        "50": { "$value": "#f5f7fa" },
+        "100": { "$value": "#e9edf2" },
+        "300": { "$value": "#c3ccd6" },
+        "500": { "$value": "#5c6875" },
+        "700": { "$value": "#3a4552" },
+        "900": { "$value": "#141a21" }
+      },
+      "blue": {
+        "50": { "$value": "#e8f1fe" },
+        "600": { "$value": "#1a5fd0" },
+        "700": { "$value": "#154cab" }
+      },
+      "red": {
+        "50": { "$value": "#fdecec" },
+        "600": { "$value": "#c62828" }
+      },
+      "green": {
+        "50": { "$value": "#e7f5ec" },
+        "700": { "$value": "#1b6e3c" }
+      },
+      "amber": {
+        "50": { "$value": "#fff4dc" },
+        "800": { "$value": "#7a4b00" }
+      }
+    },
+    "bg": {
+      "default": { "$value": "{color.base.white}", "$description": "Latar layar" },
+      "subtle": { "$value": "{color.base.gray.50}", "$description": "Latar bagian sekunder dan kerangka memuat" },
+      "inverse": { "$value": "{color.base.gray.900}" }
+    },
+    "text": {
+      "default": { "$value": "{color.base.gray.900}", "$description": "Teks utama" },
+      "muted": { "$value": "{color.base.gray.500}", "$description": "Teks pendukung; kontras 4,5:1 di atas bg.default" },
+      "inverse": { "$value": "{color.base.white}" },
+      "link": { "$value": "{color.base.blue.600}" }
+    },
+    "border": {
+      "default": { "$value": "{color.base.gray.300}" },
+      "strong": { "$value": "{color.base.gray.500}", "$description": "Batas kolom isian; kontras 3:1" },
+      "focus": { "$value": "{color.base.blue.600}" }
+    },
+    "action": {
+      "primary": { "$value": "{color.base.blue.600}" },
+      "primary-pressed": { "$value": "{color.base.blue.700}" },
+      "primary-subtle": { "$value": "{color.base.blue.50}" },
+      "on-primary": { "$value": "{color.base.white}" },
+      "disabled-bg": { "$value": "{color.base.gray.100}" },
+      "disabled-text": { "$value": "{color.base.gray.500}" }
+    },
+    "feedback": {
+      "error": { "$value": "{color.base.red.600}" },
+      "error-bg": { "$value": "{color.base.red.50}" },
+      "success": { "$value": "{color.base.green.700}" },
+      "success-bg": { "$value": "{color.base.green.50}" },
+      "warning": { "$value": "{color.base.amber.800}" },
+      "warning-bg": { "$value": "{color.base.amber.50}" }
+    }
+  }
+}

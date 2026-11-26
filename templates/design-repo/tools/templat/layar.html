@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{JUDUL_LAYAR}} · {{KODE}}</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../shared/frame.css">
+  <link rel="stylesheet" href="../shared/components.css">
+  <link rel="stylesheet" href="{{LAYAR}}.css">
+</head>
+<body>
+  <!-- Frame hanya patokan ukuran {{PLATFORM}} {{LEBAR}} × {{TINGGI}}; tidak meniru komponen native. -->
+  <main class="frame" data-platform="{{PLATFORM}}" style="--frame-w: {{LEBAR}}px; --frame-h: {{TINGGI}}px">
+    <div class="layar">
+      <header class="bilah-atas">{{JUDUL_LAYAR}}</header>
+
+      <!-- Satu blok per case. render() di {{LAYAR}}.js yang menentukan blok mana yang tampil. -->
+      <div class="layar__isi" data-untuk="kosong" hidden>
+        <div class="kosong">
+          <div class="kosong__gambar" aria-hidden="true"></div>
+          <h1 class="teks-subjudul">Belum ada isi</h1>
+          <p class="teks-redup">Tulis keadaan kosong di sini: apa yang belum ada dan langkah pertamanya.</p>
+        </div>
+      </div>
+
+      <div class="layar__isi" data-untuk="memuat" hidden aria-busy="true">
+        <p class="teks-redup" role="status">Sedang memuat…</p>
+        <div class="kerangka kerangka--judul"></div>
+        <div class="kerangka kerangka--baris"></div>
+        <div class="kerangka kerangka--baris"></div>
+      </div>
+
+      <div class="layar__isi" data-untuk="berhasil" hidden>
+        <h1 class="teks-subjudul" data-isi="judul"></h1>
+        <p class="teks-isi">Isi layar saat data tersedia.</p>
+      </div>
+
+      <div class="layar__isi" data-untuk="gagal" hidden>
+        <div class="pesan pesan--galat" role="alert">
+          <span class="pesan__judul">Data belum bisa ditampilkan</span>
+          <span>Server sedang bermasalah. Coba lagi sebentar lagi.</span>
+        </div>
+        <button class="tombol tombol--sekunder" type="button" data-aksi="coba-lagi">Coba lagi</button>
+      </div>
+
+      <div class="layar__isi" data-untuk="offline" hidden>
+        <div class="pesan pesan--peringatan" role="status">
+          <span class="pesan__judul">Tidak ada koneksi internet</span>
+          <span>Periksa jaringanmu, lalu coba lagi.</span>
+        </div>
+        <button class="tombol tombol--sekunder" type="button" data-aksi="coba-lagi">Coba lagi</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../shared/state.js"></script>
+  <script src="data/contoh.js"></script>
+  <script src="{{LAYAR}}.js"></script>
+</body>
+</html>

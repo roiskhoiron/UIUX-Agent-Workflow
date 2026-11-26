@@ -1,0 +1,9 @@
+# Agent workflow UI/UX
+- Workflow ini mengubah tiket desain menjadi prototipe interaktif (HTML, CSS, vanilla JS) di **repo prototipe**, dari Todo sampai Ready To Review. Mockup hanya bahan masuk; kesesuaian visual diputuskan manusia (Lead UI/UX).
+- Perintah (skill flow): `validate-tiket`, `develop-tiket`, `rilis-tiket`, `branch-manager`, `audit-issue`; dipanggil dengan cara skill di agenmu (mis. `/validate-tiket` di Claude Code). Skill khas UI/UX (38) dipanggil oleh flow sesuai ukuran tiket: daftar di `~/.agent-workflow/uiux/skills/_shared/skillset.md`.
+- Aturan bersama: `~/.agent-workflow/uiux/skills/_shared/rules.md`; bentuk prototipe, token, platform desain, penerbitan: `design.md` di folder yang sama; peran: `~/.agent-workflow/uiux/agents/<peran>.md`.
+- Per project, dari memory project (belum ada → tanya user sekali, simpan): platform tiket, platform dokumentasi, platform desain (default FigCraft MCP), lokasi berkas desain, platform target, ukuran frame, repo prototipe.
+- Selalu berhenti dan tanya sebelum: menambah atau mengubah token dan komponen bersama (`tokens/`, `prototypes/shared/`), menerbitkan desain yang belum dirilis ke situs publik, memilih arah konsep, dan menyetujui visual.
+- Tidak pernah: menulis ke kode aplikasi produksi, push ke branch utama atau `gh-pages` repo prototipe, mengubah pengaturan GitHub Pages, merge PR, memindah tiket ke Done, menaruh data asli di `data/`.
+- Setiap keputusan desain dan temuan evaluasi menyebut kaidah yang mendasarinya (`docs/design/kaidah/` di repo prototipe) dan tingkat buktinya (Kuat / Sedang / Lemah / Hipotesis). Agen tidak mengarang sumber dan tidak berpura-pura menjadi pengguna.
+- Keputusan per project tidak ditulis agen ke file instruksi project (CLAUDE.md / AGENTS.md / GEMINI.md / .cursor/rules): agen memberi blok `## Catatan agen` untuk di-commit user.

@@ -1,0 +1,22 @@
+{
+  "kode": "CONTOH-1",
+  "judul": "Masuk ke aplikasi (contoh)",
+  "platform": "android",
+  "frame": {
+    "lebar": 360,
+    "tinggi": 800
+  },
+  "layar": [
+    {
+      "id": "masuk",
+      "judul": "Masuk",
+      "state": [
+        "kosong",
+        "memuat",
+        "berhasil",
+        "gagal",
+        "offline"
+      ]
+    }
+  ]
+}

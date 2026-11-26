@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handover CONTOH-1 · Masuk ke aplikasi (contoh)</title>
+  <link rel="stylesheet" href="../../prototypes/shared/tokens.css">
+  <link rel="stylesheet" href="../docs.css">
+</head>
+<body class="dok">
+  <header class="dok__kepala">
+    <a href="../../index.html">← Beranda</a>
+    <h1>CONTOH-1 · Masuk ke aplikasi (contoh)</h1>
+    <p class="teks-redup">Halaman handover · android 360 × 800 · <a href="../../prototypes/CONTOH-1/index.html">Prototipe penuh</a></p>
+  </header>
+  <main class="dok__isi">
+    <section>
+      <h2>Tujuan</h2>
+      <p>Tiket contoh bawaan kerangka repo. Pengguna masuk dengan email dan kata sandi; tombol Masuk baru aktif setelah keduanya terisi, dan kegagalan dijelaskan tanpa menyalahkan pengguna. Hapus folder <code>prototypes/CONTOH-1/</code> dan halaman ini setelah tiket pertama selesai.</p>
+    </section>
+
+    <section>
+      <h2>Layar dan state</h2>
+      <p>Tiap baris bisa dibuka langsung. Screenshot acuan ada di <code>docs/tickets/CONTOH-1/img/</code>.</p>
+      <table>
+        <thead><tr><th scope="col">Layar</th><th scope="col">State</th><th scope="col">Kapan muncul</th></tr></thead>
+        <tbody>
+<!-- state:mulai -->
+          <tr data-kunci="masuk/kosong"><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=kosong">kosong</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=kosong">kosong</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=kosong">kosong</a></td><td>Layar pertama kali dibuka</td></tr>
+          <tr data-kunci="masuk/memuat"><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=memuat">memuat</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=memuat">memuat</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=memuat">memuat</a></td><td>Setelah tombol Masuk ditekan</td></tr>
+          <tr data-kunci="masuk/berhasil"><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=berhasil">berhasil</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=berhasil">berhasil</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=berhasil">berhasil</a></td><td>Server menerima email dan kata sandi</td></tr>
+          <tr data-kunci="masuk/gagal"><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=gagal">gagal</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=gagal">gagal</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=gagal">gagal</a></td><td>Server menolak email atau kata sandi</td></tr>
+          <tr data-kunci="masuk/offline"><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=offline">offline</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=offline">offline</a></td><td>Masuk</td><td><a href="../../prototypes/CONTOH-1/masuk.html?state=offline">offline</a></td><td>Tidak ada jaringan saat mengirim</td></tr>
+<!-- state:selesai -->
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Token yang dipakai</h2>
+      <p>Nama per platform ada di <a href="../tokens.html">halaman Token</a>. Token baru di tiket ini ditandai.</p>
+      <table>
+        <thead><tr><th scope="col">Token</th><th scope="col">Dipakai untuk</th><th scope="col">Baru?</th></tr></thead>
+        <tbody>
+          <tr><td><code>color.action.primary</code></td><td>Tombol Masuk</td><td>tidak</td></tr>
+          <tr><td><code>color.feedback.error</code>, <code>color.feedback.error-bg</code></td><td>Pesan galat</td><td>tidak</td></tr>
+          <tr><td><code>size.target.min</code></td><td>Tinggi tombol dan kolom isian</td><td>tidak</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Perilaku</h2>
+      <p>Tombol Masuk nonaktif sampai email terisi dan kata sandi minimal 8 karakter; alasannya tampil di bawah tombol. Saat dikirim, layar pindah ke <code>memuat</code> (kolom terkunci), lalu ke <code>berhasil</code>, <code>gagal</code>, atau <code>offline</code>. Di <code>gagal</code> isian dipertahankan. Pesan muncul dengan <code>motion.duration.base</code>.</p>
+    </section>
+
+    <section>
+      <h2>Catatan per platform</h2>
+      <table>
+        <thead><tr><th scope="col">Platform</th><th scope="col">Catatan</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Android</th><td>Pakai kolom teks dan tombol Material; ukuran dp sama dengan token.</td></tr>
+          <tr><th scope="row">iOS</th><td>Pakai kolom teks bawaan dan isi otomatis kata sandi.</td></tr>
+          <tr><th scope="row">Web</th><td>Enter di kolom mana pun mengirim form.</td></tr>
+        </tbody>
+      </table>
+      <p class="teks-redup">Prototipe adalah rujukan, bukan kode produksi: developer menulis ulang di platformnya.</p>
+    </section>
+
+    <section>
+      <h2>Dokumen kerja</h2>
+      <!-- Daftar ini dibangkitkan tools/handover.py dari isi docs/tickets/CONTOH-1/. -->
+      <ul>
+<!-- dokumen:mulai -->
+        <li><a href="../tickets/CONTOH-1/validasi.md">Laporan validasi</a></li>
+        <li><a href="../tickets/CONTOH-1/rencana.md">Alur pengguna dan rencana desain</a></li>
+        <li><a href="../tickets/CONTOH-1/desain.md">Laporan evaluasi</a></li>
+<!-- dokumen:selesai -->
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

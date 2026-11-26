@@ -1,0 +1,34 @@
+# Pemeriksaan tiap PR: lint token, tautan relatif, daftar tiket mutakhir, hasil bangun token cocok dengan tokens/,
+# dan tiap alamat state terbuka tanpa error.
+name: Periksa
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  periksa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint token, tautan, dan daftar tiket
+        run: npm run lint
+      - name: Hasil bangun token cocok dengan tokens/
+        run: npm run tokens:check
+      - name: Uji tiap state
+        run: |
+          npx playwright install --with-deps chromium
+          node tools/test-states.cjs
+          node tools/a11y-check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laporan-uji
+          path: laporan-uji/
+          if-no-files-found: ignore

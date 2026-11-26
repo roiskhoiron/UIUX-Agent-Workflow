@@ -1,0 +1,75 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+:root {
+  --color-base-white: #ffffff;
+  --color-base-gray-50: #f5f7fa;
+  --color-base-gray-100: #e9edf2;
+  --color-base-gray-300: #c3ccd6;
+  --color-base-gray-500: #5c6875;
+  --color-base-gray-700: #3a4552;
+  --color-base-gray-900: #141a21;
+  --color-base-blue-50: #e8f1fe;
+  --color-base-blue-600: #1a5fd0;
+  --color-base-blue-700: #154cab;
+  --color-base-red-50: #fdecec;
+  --color-base-red-600: #c62828;
+  --color-base-green-50: #e7f5ec;
+  --color-base-green-700: #1b6e3c;
+  --color-base-amber-50: #fff4dc;
+  --color-base-amber-800: #7a4b00;
+  --motion-duration-fast: 150ms; /** Umpan balik sentuh */
+  --motion-duration-base: 200ms; /** Pergantian state */
+  --motion-duration-slow: 300ms; /** Perpindahan layar */
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  --border-width-default: 1px;
+  --border-width-focus: 2px;
+  --size-target-min: 48px; /** Tinggi minimum elemen yang bisa ditekan */
+  --size-icon-md: 24px;
+  --size-icon-lg: 48px;
+  --font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-size-caption: 12px;
+  --font-size-body: 16px;
+  --font-size-title: 20px;
+  --font-size-headline: 28px;
+  --font-line-tight: 1.25;
+  --font-line-normal: 1.5;
+  --color-bg-default: var(--color-base-white); /** Latar layar */
+  --color-bg-subtle: var(--color-base-gray-50); /** Latar bagian sekunder dan kerangka memuat */
+  --color-bg-inverse: var(--color-base-gray-900);
+  --color-text-default: var(--color-base-gray-900); /** Teks utama */
+  --color-text-muted: var(--color-base-gray-500); /** Teks pendukung; kontras 4,5:1 di atas bg.default */
+  --color-text-inverse: var(--color-base-white);
+  --color-text-link: var(--color-base-blue-600);
+  --color-border-default: var(--color-base-gray-300);
+  --color-border-strong: var(--color-base-gray-500); /** Batas kolom isian; kontras 3:1 */
+  --color-border-focus: var(--color-base-blue-600);
+  --color-action-primary: var(--color-base-blue-600);
+  --color-action-primary-pressed: var(--color-base-blue-700);
+  --color-action-primary-subtle: var(--color-base-blue-50);
+  --color-action-on-primary: var(--color-base-white);
+  --color-action-disabled-bg: var(--color-base-gray-100);
+  --color-action-disabled-text: var(--color-base-gray-500);
+  --color-feedback-error: var(--color-base-red-600);
+  --color-feedback-error-bg: var(--color-base-red-50);
+  --color-feedback-success: var(--color-base-green-700);
+  --color-feedback-success-bg: var(--color-base-green-50);
+  --color-feedback-warning: var(--color-base-amber-800);
+  --color-feedback-warning-bg: var(--color-base-amber-50);
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk · CONTOH-1</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../shared/frame.css">
+  <link rel="stylesheet" href="../shared/components.css">
+  <link rel="stylesheet" href="masuk.css">
+</head>
+<body>
+  <!-- Frame hanya patokan ukuran android 360 × 800; tidak meniru komponen native. -->
+  <main class="frame" data-platform="android" style="--frame-w: 360px; --frame-h: 800px">
+    <div class="layar">
+      <div class="layar__isi" data-bagian="form">
+        <h1 class="teks-judul">Masuk</h1>
+        <p class="teks-redup">Pakai email dan kata sandi akunmu.</p>
+
+        <div class="pesan pesan--galat" role="alert" data-bagian="galat" hidden>
+          <span class="pesan__judul">Email atau kata sandi belum cocok</span>
+          <span>Periksa lagi keduanya, lalu coba masuk kembali.</span>
+        </div>
+        <div class="pesan pesan--peringatan" role="status" data-bagian="offline" hidden>
+          <span class="pesan__judul">Tidak ada koneksi internet</span>
+          <span>Periksa jaringanmu, lalu coba lagi.</span>
+        </div>
+
+        <form class="masuk__form" novalidate>
+          <div class="kolom">
+            <label class="kolom__label" for="email">Email</label>
+            <input class="kolom__isian" id="email" name="email" type="email" autocomplete="username" inputmode="email">
+          </div>
+          <div class="kolom">
+            <label class="kolom__label" for="sandi">Kata sandi</label>
+            <input class="kolom__isian" id="sandi" name="sandi" type="password" autocomplete="current-password" aria-describedby="sandi-bantuan">
+            <span class="kolom__bantuan" id="sandi-bantuan">Minimal 8 karakter.</span>
+          </div>
+          <button class="tombol tombol--penuh" type="submit" data-bagian="kirim">Masuk</button>
+          <p class="teks-redup masuk__syarat" data-bagian="syarat">Isi email dan kata sandi untuk melanjutkan.</p>
+        </form>
+      </div>
+
+      <div class="layar__isi" data-bagian="berhasil" hidden>
+        <div class="kosong">
+          <div class="kosong__gambar" aria-hidden="true"></div>
+          <h1 class="teks-subjudul" tabindex="-1" data-bagian="sapaan"></h1>
+          <p class="teks-redup">Kamu sudah masuk.</p>
+          <button class="tombol tombol--sekunder" type="button" data-aksi="keluar">Keluar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../shared/state.js"></script>
+  <script src="data/contoh.js"></script>
+  <script src="masuk.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pola</title>
+  <link rel="stylesheet" href="../prototypes/shared/tokens.css">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body class="dok">
+  <header class="dok__kepala">
+    <a href="../index.html">← Beranda</a>
+    <h1>Pola</h1>
+    <p class="teks-redup">Pola lintas layar. Tiap pola menyebut kaidah yang mendasarinya; rujukan lengkap di <a href="design/kaidah/index.html">Riset dan kaidah</a>.</p>
+  </header>
+  <main class="dok__isi">
+    <section>
+      <h2>State baku tiap layar</h2>
+      <p>Setiap layar yang memuat data punya lima case, masing-masing dengan alamat <code>&lt;layar&gt;.html?state=&lt;nama&gt;</code>. State khas tiket ditambahkan di <code>tiket.json</code>.</p>
+      <table>
+        <thead><tr><th scope="col">State</th><th scope="col">Kapan</th><th scope="col">Yang wajib ada</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>kosong</code></th><td>Belum ada data</td><td>Apa yang belum ada, dan langkah pertama</td></tr>
+          <tr><th scope="row"><code>memuat</code></th><td>Permintaan berjalan</td><td>Kerangka seukuran isi, teks status untuk pembaca layar</td></tr>
+          <tr><th scope="row"><code>berhasil</code></th><td>Data tersedia</td><td>Isi utama</td></tr>
+          <tr><th scope="row"><code>gagal</code></th><td>Server atau validasi menolak</td><td>Apa yang terjadi, sebabnya, langkah berikutnya, tombol coba lagi</td></tr>
+          <tr><th scope="row"><code>offline</code></th><td>Tidak ada jaringan</td><td>Penjelasan dan cara mencoba lagi; isi lama tetap tampil bila ada</td></tr>
+        </tbody>
+      </table>
+      <p class="teks-redup">Kaidah: heuristik Nielsen 1 (status sistem terlihat) dan 9 (membantu pengguna pulih dari galat).</p>
+    </section>
+    <section>
+      <h2>Form</h2>
+      <ul>
+        <li>Label di atas kolom, selalu tampil. Placeholder bukan pengganti label.</li>
+        <li>Validasi setelah pengguna meninggalkan kolom, bukan di tiap ketikan.</li>
+        <li>Pesan galat di bawah kolomnya, terhubung lewat <code>aria-describedby</code>, dan kolom diberi <code>aria-invalid</code>.</li>
+        <li>Satu aksi utama. Tombol nonaktif disertai alasan yang terlihat.</li>
+      </ul>
+      <p class="teks-redup">Kaidah: WCAG 2.2 butir 3.3.1 dan 3.3.2; heuristik Nielsen 5 (pencegahan galat).</p>
+    </section>
+    <section>
+      <h2>Daftar</h2>
+      <ul>
+        <li>Tinggi butir minimal <code>size.target.min</code>; seluruh butir bisa ditekan bila membuka rincian.</li>
+        <li>Daftar panjang dimuat bertahap; state <code>memuat</code> memakai kerangka butir.</li>
+      </ul>
+      <p class="teks-redup">Kaidah: hukum Fitts (target besar lebih cepat dijangkau); WCAG 2.2 butir 2.5.8.</p>
+    </section>
+    <section>
+      <h2>Keadaan kosong dan galat</h2>
+      <ul>
+        <li>Keadaan kosong menjelaskan manfaat layar dan menawarkan satu langkah pertama.</li>
+        <li>Pesan galat tidak menyalahkan pengguna dan tidak memakai kode teknis.</li>
+        <li>Warna bukan satu-satunya penanda: galat selalu disertai teks.</li>
+      </ul>
+      <p class="teks-redup">Kaidah: WCAG 2.2 butir 1.4.1; penulisan UX (apa yang terjadi, sebabnya, langkah berikutnya).</p>
+    </section>
+    <section>
+      <h2>Gerak</h2>
+      <ul>
+        <li>Umpan balik sentuh <code>motion.duration.fast</code>, pergantian state <code>motion.duration.base</code>, perpindahan layar <code>motion.duration.slow</code>.</li>
+        <li>Gerak dimatikan bila pengguna meminta kurangi gerakan (<code>prefers-reduced-motion</code>).</li>
+      </ul>
+      <p class="teks-redup">Kaidah: WCAG 2.2 butir 2.3.3.</p>
+    </section>
+  </main>
+</body>
+</html>

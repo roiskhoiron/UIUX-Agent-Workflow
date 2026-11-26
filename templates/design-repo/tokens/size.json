@@ -1,0 +1,37 @@
+{
+  "space": {
+    "$type": "dimension",
+    "0": { "$value": "0px" },
+    "1": { "$value": "4px" },
+    "2": { "$value": "8px" },
+    "3": { "$value": "12px" },
+    "4": { "$value": "16px" },
+    "5": { "$value": "24px" },
+    "6": { "$value": "32px" },
+    "7": { "$value": "48px" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": { "$value": "4px" },
+    "md": { "$value": "8px" },
+    "lg": { "$value": "16px" },
+    "full": { "$value": "999px" }
+  },
+  "border": {
+    "$type": "dimension",
+    "width": {
+      "default": { "$value": "1px" },
+      "focus": { "$value": "2px" }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "target": {
+      "min": { "$value": "48px", "$description": "Tinggi minimum elemen yang bisa ditekan" }
+    },
+    "icon": {
+      "md": { "$value": "24px" },
+      "lg": { "$value": "48px" }
+    }
+  }
+}

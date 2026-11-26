@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Komponen</title>
+  <link rel="stylesheet" href="../prototypes/shared/tokens.css">
+  <link rel="stylesheet" href="../prototypes/shared/components.css">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body class="dok">
+  <header class="dok__kepala">
+    <a href="../index.html">← Beranda</a>
+    <h1>Komponen</h1>
+    <p class="teks-redup">Komponen bersama dari <code>prototypes/shared/components.css</code>, hidup dan bisa dicoba. Komponen baru atau perubahan komponen lewat tiket, setelah bertanya.</p>
+  </header>
+  <main class="dok__isi">
+    <section>
+      <h2>Tombol <code>.tombol</code></h2>
+      <p>Tinggi minimal <code>size.target.min</code>. Satu tombol utama per layar (hukum Hick: makin sedikit pilihan setara, makin cepat memutuskan).</p>
+      <div class="peraga peraga--sempit">
+        <button class="tombol" type="button">Utama</button>
+        <button class="tombol tombol--sekunder" type="button">Sekunder</button>
+        <button class="tombol" type="button" disabled>Nonaktif</button>
+        <button class="tombol" type="button" aria-busy="true" aria-disabled="true">Memproses…</button>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Varian</th><th scope="col">Kelas atau atribut</th><th scope="col">Dipakai saat</th></tr></thead>
+        <tbody>
+          <tr><td>Utama</td><td><code>.tombol</code></td><td>Aksi utama layar</td></tr>
+          <tr><td>Sekunder</td><td><code>.tombol.tombol--sekunder</code></td><td>Aksi pendamping, mis. Coba lagi</td></tr>
+          <tr><td>Lebar penuh</td><td><code>.tombol--penuh</code></td><td>Aksi utama di layar ponsel</td></tr>
+          <tr><td>Nonaktif</td><td><code>disabled</code></td><td>Syarat belum terpenuhi; sebutkan syaratnya di dekat tombol</td></tr>
+          <tr><td>Memproses</td><td><code>aria-busy="true"</code></td><td>Permintaan sedang berjalan</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Kolom isian <code>.kolom</code></h2>
+      <p>Label selalu tampil (bukan placeholder). Pesan galat menyebut apa yang salah dan cara memperbaikinya.</p>
+      <div class="peraga">
+        <div class="kolom">
+          <label class="kolom__label" for="k1">Email</label>
+          <input class="kolom__isian" id="k1" type="email" autocomplete="off" aria-describedby="k1b">
+          <span class="kolom__bantuan" id="k1b">Contoh: nama@contoh.id</span>
+        </div>
+        <div class="kolom">
+          <label class="kolom__label" for="k2">Email</label>
+          <input class="kolom__isian" id="k2" type="email" autocomplete="off" value="nama@" aria-invalid="true" aria-describedby="k2g">
+          <span class="kolom__galat" id="k2g">Email belum lengkap. Tambahkan nama domain, mis. contoh.id.</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Pesan <code>.pesan</code></h2>
+      <p>Tiga bagian: apa yang terjadi, sebabnya, langkah berikutnya.</p>
+      <div class="peraga">
+        <div class="pesan pesan--galat" role="alert"><span class="pesan__judul">Data belum tersimpan</span><span>Server sedang bermasalah. Coba lagi sebentar lagi.</span></div>
+        <div class="pesan pesan--peringatan" role="status"><span class="pesan__judul">Tidak ada koneksi internet</span><span>Periksa jaringanmu, lalu coba lagi.</span></div>
+        <div class="pesan pesan--berhasil" role="status"><span class="pesan__judul">Tersimpan</span><span>Perubahanmu sudah berlaku.</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Keadaan kosong <code>.kosong</code></h2>
+      <div class="peraga">
+        <div class="kosong">
+          <div class="kosong__gambar" aria-hidden="true"></div>
+          <h3 class="teks-subjudul">Belum ada pesanan</h3>
+          <p class="teks-redup">Pesanan yang kamu buat akan tampil di sini.</p>
+          <button class="tombol" type="button">Buat pesanan</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Kartu <code>.kartu</code> dan daftar <code>.daftar</code></h2>
+      <div class="peraga">
+        <div class="kartu"><h3 class="teks-subjudul">Judul kartu</h3><p class="teks-redup">Isi pendukung.</p></div>
+        <ul class="daftar">
+          <li class="daftar__butir"><span>Butir pertama</span><span class="teks-redup">Rincian</span></li>
+          <li class="daftar__butir"><span>Butir kedua</span><span class="teks-redup">Rincian</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Kerangka memuat <code>.kerangka</code></h2>
+      <p>Dipakai di state <code>memuat</code>. Bentuknya mengikuti tata letak isi yang akan datang.</p>
+      <div class="peraga">
+        <div class="layar__isi" aria-busy="true">
+          <div class="kerangka kerangka--judul"></div>
+          <div class="kerangka kerangka--baris"></div>
+          <div class="kerangka kerangka--baris"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

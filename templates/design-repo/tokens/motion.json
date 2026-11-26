@@ -1,0 +1,14 @@
+{
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "fast": { "$value": "150ms", "$description": "Umpan balik sentuh" },
+      "base": { "$value": "200ms", "$description": "Pergantian state" },
+      "slow": { "$value": "300ms", "$description": "Perpindahan layar" }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.2, 0, 0, 1] }
+    }
+  }
+}

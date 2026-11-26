@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  Do not edit directly, this file was auto-generated.
+-->
+<resources>
+  <color name="color_base_white">#ffffffff</color>
+  <color name="color_base_gray_50">#fff5f7fa</color>
+  <color name="color_base_gray_100">#ffe9edf2</color>
+  <color name="color_base_gray_300">#ffc3ccd6</color>
+  <color name="color_base_gray_500">#ff5c6875</color>
+  <color name="color_base_gray_700">#ff3a4552</color>
+  <color name="color_base_gray_900">#ff141a21</color>
+  <color name="color_base_blue_50">#ffe8f1fe</color>
+  <color name="color_base_blue_600">#ff1a5fd0</color>
+  <color name="color_base_blue_700">#ff154cab</color>
+  <color name="color_base_red_50">#fffdecec</color>
+  <color name="color_base_red_600">#ffc62828</color>
+  <color name="color_base_green_50">#ffe7f5ec</color>
+  <color name="color_base_green_700">#ff1b6e3c</color>
+  <color name="color_base_amber_50">#fffff4dc</color>
+  <color name="color_base_amber_800">#ff7a4b00</color>
+  <color name="color_bg_default">#ffffffff</color>
+  <color name="color_bg_subtle">#fff5f7fa</color>
+  <color name="color_bg_inverse">#ff141a21</color>
+  <color name="color_text_default">#ff141a21</color>
+  <color name="color_text_muted">#ff5c6875</color>
+  <color name="color_text_inverse">#ffffffff</color>
+  <color name="color_text_link">#ff1a5fd0</color>
+  <color name="color_border_default">#ffc3ccd6</color>
+  <color name="color_border_strong">#ff5c6875</color>
+  <color name="color_border_focus">#ff1a5fd0</color>
+  <color name="color_action_primary">#ff1a5fd0</color>
+  <color name="color_action_primary_pressed">#ff154cab</color>
+  <color name="color_action_primary_subtle">#ffe8f1fe</color>
+  <color name="color_action_on_primary">#ffffffff</color>
+  <color name="color_action_disabled_bg">#ffe9edf2</color>
+  <color name="color_action_disabled_text">#ff5c6875</color>
+  <color name="color_feedback_error">#ffc62828</color>
+  <color name="color_feedback_error_bg">#fffdecec</color>
+  <color name="color_feedback_success">#ff1b6e3c</color>
+  <color name="color_feedback_success_bg">#ffe7f5ec</color>
+  <color name="color_feedback_warning">#ff7a4b00</color>
+  <color name="color_feedback_warning_bg">#fffff4dc</color>
+</resources>

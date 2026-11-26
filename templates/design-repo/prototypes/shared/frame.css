@@ -1,0 +1,70 @@
+/* Frame = patokan ukuran platform target, bukan tiruan komponen native.
+   Ukuran diisi per layar lewat --frame-w dan --frame-h (dari tiket.json). */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--color-bg-subtle); }
+
+body {
+  margin: 0;
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-normal);
+  color: var(--color-text-default);
+}
+
+.frame {
+  position: relative;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  flex: none;
+  overflow: hidden auto;
+  background: var(--color-bg-default);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+.frame[data-platform="web"] { border-radius: var(--radius-md); }
+
+/* Bilah state: alat bantu review di luar frame, tidak ikut di-screenshot. */
+.proto-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  font-size: var(--font-size-caption);
+}
+.proto-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-6);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width-default) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-default);
+  color: var(--color-text-default);
+  text-decoration: none;
+}
+.proto-bar a[aria-current="page"] {
+  background: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+  color: var(--color-action-on-primary);
+}
+.proto-bar a:focus-visible,
+.frame :focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+  outline-offset: var(--border-width-focus);
+}
+.proto-bar .proto-bar__judul { color: var(--color-text-muted); margin-inline-end: var(--space-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+  }
+}

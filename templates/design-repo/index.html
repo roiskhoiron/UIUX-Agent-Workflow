@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototipe dan handover desain</title>
+  <link rel="stylesheet" href="prototypes/shared/tokens.css">
+  <link rel="stylesheet" href="docs/docs.css">
+</head>
+<body class="dok">
+  <header class="dok__kepala">
+    <h1>Prototipe dan handover desain</h1>
+    <p class="teks-redup">Tiap tiket punya prototipe interaktif, dan tiap state punya alamat sendiri. Prototipe adalah rujukan, bukan kode produksi.</p>
+    <nav class="dok__nav" aria-label="Halaman situs">
+      <a href="docs/tokens.html">Token</a>
+      <a href="docs/komponen.html">Komponen</a>
+      <a href="docs/pola.html">Pola</a>
+      <a href="docs/design/kaidah/index.html">Riset dan kaidah</a>
+    </nav>
+  </header>
+  <main class="dok__isi">
+    <section>
+      <h2>Tiket</h2>
+      <!-- Daftar ini dibangkitkan tools/update-index.py dari prototypes/*/tiket.json. Jangan disunting langsung. -->
+      <div class="dok__gulir">
+      <!-- daftar:mulai -->
+      <table>
+        <thead><tr><th scope="col">Tiket</th><th scope="col">Judul</th><th scope="col">Platform</th><th scope="col">Isi</th><th scope="col">Dokumen</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><a href="prototypes/CONTOH-1/index.html">CONTOH-1</a></th><td>Masuk ke aplikasi (contoh)</td><td>android 360 × 800</td><td>1 layar, 5 state</td><td><a href="docs/tiket/CONTOH-1.html">Handover</a></td></tr>
+        </tbody>
+      </table>
+      <!-- daftar:selesai -->
+      </div>
+    </section>
+    <section>
+      <h2>Menjalankan di komputer sendiri</h2>
+      <pre><code>git clone &lt;alamat repo ini&gt;
+cd &lt;folder repo&gt;
+npx serve .</code></pre>
+      <p>Tidak ada langkah build: hasil bangun token sudah ikut di repo.</p>
+    </section>
+  </main>
+</body>
+</html>

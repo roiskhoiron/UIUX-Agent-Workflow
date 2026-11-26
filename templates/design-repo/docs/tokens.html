@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token</title>
+  <link rel="stylesheet" href="../prototypes/shared/tokens.css">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body class="dok">
+  <!-- Dibangkitkan tools/gen-token-docs.py dari tokens/. Jangan disunting langsung. -->
+  <header class="dok__kepala">
+    <a href="../index.html">← Beranda</a>
+    <h1>Token</h1>
+    <p class="teks-redup">Sumber: <code>tokens/</code> (format DTCG). Hasil bangun: <code>build/css</code>, <code>build/android</code>, <code>build/ios</code>. 69 token · <a href="#border">border</a> · <a href="#color">color</a> · <a href="#font">font</a> · <a href="#motion">motion</a> · <a href="#radius">radius</a> · <a href="#size">size</a> · <a href="#space">space</a></p>
+  </header>
+  <main class="dok__isi">
+    <section>
+      <h2 id="border">border</h2>
+      <div class="dok__gulir"><table>
+        <thead><tr><th scope="col">Contoh</th><th scope="col">Token</th><th scope="col">Nilai</th><th scope="col">CSS</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td></td><td><code>border.width.default</code></td><td><code>1px</code></td><td><code>--border-width-default</code></td><td><code>border_width_default</code></td><td><code>Tokens.borderWidthDefault</code></td><td></td></tr>
+          <tr><td></td><td><code>border.width.focus</code></td><td><code>2px</code></td><td><code>--border-width-focus</code></td><td><code>border_width_focus</code></td><td><code>Tokens.borderWidthFocus</code></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2 id="color">color</h2>
+      <div class="dok__gulir"><table>
+        <thead><tr><th scope="col">Contoh</th><th scope="col">Token</th><th scope="col">Nilai</th><th scope="col">CSS</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-white)"></span></td><td><code>color.base.white</code></td><td><code>#ffffff</code></td><td><code>--color-base-white</code></td><td><code>color_base_white</code></td><td><code>Tokens.colorBaseWhite</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-gray-50)"></span></td><td><code>color.base.gray.50</code></td><td><code>#f5f7fa</code></td><td><code>--color-base-gray-50</code></td><td><code>color_base_gray_50</code></td><td><code>Tokens.colorBaseGray50</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-gray-100)"></span></td><td><code>color.base.gray.100</code></td><td><code>#e9edf2</code></td><td><code>--color-base-gray-100</code></td><td><code>color_base_gray_100</code></td><td><code>Tokens.colorBaseGray100</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-gray-300)"></span></td><td><code>color.base.gray.300</code></td><td><code>#c3ccd6</code></td><td><code>--color-base-gray-300</code></td><td><code>color_base_gray_300</code></td><td><code>Tokens.colorBaseGray300</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-gray-500)"></span></td><td><code>color.base.gray.500</code></td><td><code>#5c6875</code></td><td><code>--color-base-gray-500</code></td><td><code>color_base_gray_500</code></td><td><code>Tokens.colorBaseGray500</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-gray-700)"></span></td><td><code>color.base.gray.700</code></td><td><code>#3a4552</code></td><td><code>--color-base-gray-700</code></td><td><code>color_base_gray_700</code></td><td><code>Tokens.colorBaseGray700</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-gray-900)"></span></td><td><code>color.base.gray.900</code></td><td><code>#141a21</code></td><td><code>--color-base-gray-900</code></td><td><code>color_base_gray_900</code></td><td><code>Tokens.colorBaseGray900</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-blue-50)"></span></td><td><code>color.base.blue.50</code></td><td><code>#e8f1fe</code></td><td><code>--color-base-blue-50</code></td><td><code>color_base_blue_50</code></td><td><code>Tokens.colorBaseBlue50</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-blue-600)"></span></td><td><code>color.base.blue.600</code></td><td><code>#1a5fd0</code></td><td><code>--color-base-blue-600</code></td><td><code>color_base_blue_600</code></td><td><code>Tokens.colorBaseBlue600</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-blue-700)"></span></td><td><code>color.base.blue.700</code></td><td><code>#154cab</code></td><td><code>--color-base-blue-700</code></td><td><code>color_base_blue_700</code></td><td><code>Tokens.colorBaseBlue700</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-red-50)"></span></td><td><code>color.base.red.50</code></td><td><code>#fdecec</code></td><td><code>--color-base-red-50</code></td><td><code>color_base_red_50</code></td><td><code>Tokens.colorBaseRed50</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-red-600)"></span></td><td><code>color.base.red.600</code></td><td><code>#c62828</code></td><td><code>--color-base-red-600</code></td><td><code>color_base_red_600</code></td><td><code>Tokens.colorBaseRed600</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-green-50)"></span></td><td><code>color.base.green.50</code></td><td><code>#e7f5ec</code></td><td><code>--color-base-green-50</code></td><td><code>color_base_green_50</code></td><td><code>Tokens.colorBaseGreen50</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-green-700)"></span></td><td><code>color.base.green.700</code></td><td><code>#1b6e3c</code></td><td><code>--color-base-green-700</code></td><td><code>color_base_green_700</code></td><td><code>Tokens.colorBaseGreen700</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-amber-50)"></span></td><td><code>color.base.amber.50</code></td><td><code>#fff4dc</code></td><td><code>--color-base-amber-50</code></td><td><code>color_base_amber_50</code></td><td><code>Tokens.colorBaseAmber50</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-base-amber-800)"></span></td><td><code>color.base.amber.800</code></td><td><code>#7a4b00</code></td><td><code>--color-base-amber-800</code></td><td><code>color_base_amber_800</code></td><td><code>Tokens.colorBaseAmber800</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-bg-default)"></span></td><td><code>color.bg.default</code></td><td><code>#ffffff</code></td><td><code>--color-bg-default</code></td><td><code>color_bg_default</code></td><td><code>Tokens.colorBgDefault</code></td><td>Latar layar · alias {color.base.white}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-bg-subtle)"></span></td><td><code>color.bg.subtle</code></td><td><code>#f5f7fa</code></td><td><code>--color-bg-subtle</code></td><td><code>color_bg_subtle</code></td><td><code>Tokens.colorBgSubtle</code></td><td>Latar bagian sekunder dan kerangka memuat · alias {color.base.gray.50}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-bg-inverse)"></span></td><td><code>color.bg.inverse</code></td><td><code>#141a21</code></td><td><code>--color-bg-inverse</code></td><td><code>color_bg_inverse</code></td><td><code>Tokens.colorBgInverse</code></td><td>alias {color.base.gray.900}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-text-default)"></span></td><td><code>color.text.default</code></td><td><code>#141a21</code></td><td><code>--color-text-default</code></td><td><code>color_text_default</code></td><td><code>Tokens.colorTextDefault</code></td><td>Teks utama · alias {color.base.gray.900}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-text-muted)"></span></td><td><code>color.text.muted</code></td><td><code>#5c6875</code></td><td><code>--color-text-muted</code></td><td><code>color_text_muted</code></td><td><code>Tokens.colorTextMuted</code></td><td>Teks pendukung; kontras 4,5:1 di atas bg.default · alias {color.base.gray.500}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-text-inverse)"></span></td><td><code>color.text.inverse</code></td><td><code>#ffffff</code></td><td><code>--color-text-inverse</code></td><td><code>color_text_inverse</code></td><td><code>Tokens.colorTextInverse</code></td><td>alias {color.base.white}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-text-link)"></span></td><td><code>color.text.link</code></td><td><code>#1a5fd0</code></td><td><code>--color-text-link</code></td><td><code>color_text_link</code></td><td><code>Tokens.colorTextLink</code></td><td>alias {color.base.blue.600}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-border-default)"></span></td><td><code>color.border.default</code></td><td><code>#c3ccd6</code></td><td><code>--color-border-default</code></td><td><code>color_border_default</code></td><td><code>Tokens.colorBorderDefault</code></td><td>alias {color.base.gray.300}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-border-strong)"></span></td><td><code>color.border.strong</code></td><td><code>#5c6875</code></td><td><code>--color-border-strong</code></td><td><code>color_border_strong</code></td><td><code>Tokens.colorBorderStrong</code></td><td>Batas kolom isian; kontras 3:1 · alias {color.base.gray.500}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-border-focus)"></span></td><td><code>color.border.focus</code></td><td><code>#1a5fd0</code></td><td><code>--color-border-focus</code></td><td><code>color_border_focus</code></td><td><code>Tokens.colorBorderFocus</code></td><td>alias {color.base.blue.600}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-action-primary)"></span></td><td><code>color.action.primary</code></td><td><code>#1a5fd0</code></td><td><code>--color-action-primary</code></td><td><code>color_action_primary</code></td><td><code>Tokens.colorActionPrimary</code></td><td>alias {color.base.blue.600}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-action-primary-pressed)"></span></td><td><code>color.action.primary-pressed</code></td><td><code>#154cab</code></td><td><code>--color-action-primary-pressed</code></td><td><code>color_action_primary_pressed</code></td><td><code>Tokens.colorActionPrimaryPressed</code></td><td>alias {color.base.blue.700}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-action-primary-subtle)"></span></td><td><code>color.action.primary-subtle</code></td><td><code>#e8f1fe</code></td><td><code>--color-action-primary-subtle</code></td><td><code>color_action_primary_subtle</code></td><td><code>Tokens.colorActionPrimarySubtle</code></td><td>alias {color.base.blue.50}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-action-on-primary)"></span></td><td><code>color.action.on-primary</code></td><td><code>#ffffff</code></td><td><code>--color-action-on-primary</code></td><td><code>color_action_on_primary</code></td><td><code>Tokens.colorActionOnPrimary</code></td><td>alias {color.base.white}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-action-disabled-bg)"></span></td><td><code>color.action.disabled-bg</code></td><td><code>#e9edf2</code></td><td><code>--color-action-disabled-bg</code></td><td><code>color_action_disabled_bg</code></td><td><code>Tokens.colorActionDisabledBg</code></td><td>alias {color.base.gray.100}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-action-disabled-text)"></span></td><td><code>color.action.disabled-text</code></td><td><code>#5c6875</code></td><td><code>--color-action-disabled-text</code></td><td><code>color_action_disabled_text</code></td><td><code>Tokens.colorActionDisabledText</code></td><td>alias {color.base.gray.500}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-feedback-error)"></span></td><td><code>color.feedback.error</code></td><td><code>#c62828</code></td><td><code>--color-feedback-error</code></td><td><code>color_feedback_error</code></td><td><code>Tokens.colorFeedbackError</code></td><td>alias {color.base.red.600}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-feedback-error-bg)"></span></td><td><code>color.feedback.error-bg</code></td><td><code>#fdecec</code></td><td><code>--color-feedback-error-bg</code></td><td><code>color_feedback_error_bg</code></td><td><code>Tokens.colorFeedbackErrorBg</code></td><td>alias {color.base.red.50}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-feedback-success)"></span></td><td><code>color.feedback.success</code></td><td><code>#1b6e3c</code></td><td><code>--color-feedback-success</code></td><td><code>color_feedback_success</code></td><td><code>Tokens.colorFeedbackSuccess</code></td><td>alias {color.base.green.700}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-feedback-success-bg)"></span></td><td><code>color.feedback.success-bg</code></td><td><code>#e7f5ec</code></td><td><code>--color-feedback-success-bg</code></td><td><code>color_feedback_success_bg</code></td><td><code>Tokens.colorFeedbackSuccessBg</code></td><td>alias {color.base.green.50}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-feedback-warning)"></span></td><td><code>color.feedback.warning</code></td><td><code>#7a4b00</code></td><td><code>--color-feedback-warning</code></td><td><code>color_feedback_warning</code></td><td><code>Tokens.colorFeedbackWarning</code></td><td>alias {color.base.amber.800}</td></tr>
+          <tr><td><span class="contoh contoh--warna" style="background: var(--color-feedback-warning-bg)"></span></td><td><code>color.feedback.warning-bg</code></td><td><code>#fff4dc</code></td><td><code>--color-feedback-warning-bg</code></td><td><code>color_feedback_warning_bg</code></td><td><code>Tokens.colorFeedbackWarningBg</code></td><td>alias {color.base.amber.50}</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2 id="font">font</h2>
+      <div class="dok__gulir"><table>
+        <thead><tr><th scope="col">Contoh</th><th scope="col">Token</th><th scope="col">Nilai</th><th scope="col">CSS</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td></td><td><code>font.family.base</code></td><td><code>system-ui, -apple-system, Segoe UI, Roboto, sans-serif</code></td><td><code>--font-family-base</code></td><td><code>tidak dibangun</code></td><td><code>tidak dibangun</code></td><td></td></tr>
+          <tr><td></td><td><code>font.weight.regular</code></td><td><code>400</code></td><td><code>--font-weight-regular</code></td><td><code>font_weight_regular</code></td><td><code>Tokens.fontWeightRegular</code></td><td></td></tr>
+          <tr><td></td><td><code>font.weight.medium</code></td><td><code>500</code></td><td><code>--font-weight-medium</code></td><td><code>font_weight_medium</code></td><td><code>Tokens.fontWeightMedium</code></td><td></td></tr>
+          <tr><td></td><td><code>font.weight.bold</code></td><td><code>700</code></td><td><code>--font-weight-bold</code></td><td><code>font_weight_bold</code></td><td><code>Tokens.fontWeightBold</code></td><td></td></tr>
+          <tr><td><span style="font-size: var(--font-size-caption)">Aa</span></td><td><code>font.size.caption</code></td><td><code>12px</code></td><td><code>--font-size-caption</code></td><td><code>font_size_caption</code></td><td><code>Tokens.fontSizeCaption</code></td><td></td></tr>
+          <tr><td><span style="font-size: var(--font-size-body)">Aa</span></td><td><code>font.size.body</code></td><td><code>16px</code></td><td><code>--font-size-body</code></td><td><code>font_size_body</code></td><td><code>Tokens.fontSizeBody</code></td><td></td></tr>
+          <tr><td><span style="font-size: var(--font-size-title)">Aa</span></td><td><code>font.size.title</code></td><td><code>20px</code></td><td><code>--font-size-title</code></td><td><code>font_size_title</code></td><td><code>Tokens.fontSizeTitle</code></td><td></td></tr>
+          <tr><td><span style="font-size: var(--font-size-headline)">Aa</span></td><td><code>font.size.headline</code></td><td><code>28px</code></td><td><code>--font-size-headline</code></td><td><code>font_size_headline</code></td><td><code>Tokens.fontSizeHeadline</code></td><td></td></tr>
+          <tr><td></td><td><code>font.line.tight</code></td><td><code>1.25</code></td><td><code>--font-line-tight</code></td><td><code>tidak dibangun</code></td><td><code>Tokens.fontLineTight</code></td><td></td></tr>
+          <tr><td></td><td><code>font.line.normal</code></td><td><code>1.5</code></td><td><code>--font-line-normal</code></td><td><code>tidak dibangun</code></td><td><code>Tokens.fontLineNormal</code></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2 id="motion">motion</h2>
+      <div class="dok__gulir"><table>
+        <thead><tr><th scope="col">Contoh</th><th scope="col">Token</th><th scope="col">Nilai</th><th scope="col">CSS</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td></td><td><code>motion.duration.fast</code></td><td><code>150ms</code></td><td><code>--motion-duration-fast</code></td><td><code>motion_duration_fast</code></td><td><code>Tokens.motionDurationFast</code></td><td>Umpan balik sentuh</td></tr>
+          <tr><td></td><td><code>motion.duration.base</code></td><td><code>200ms</code></td><td><code>--motion-duration-base</code></td><td><code>motion_duration_base</code></td><td><code>Tokens.motionDurationBase</code></td><td>Pergantian state</td></tr>
+          <tr><td></td><td><code>motion.duration.slow</code></td><td><code>300ms</code></td><td><code>--motion-duration-slow</code></td><td><code>motion_duration_slow</code></td><td><code>Tokens.motionDurationSlow</code></td><td>Perpindahan layar</td></tr>
+          <tr><td></td><td><code>motion.easing.standard</code></td><td><code>cubic-bezier(0.2, 0, 0, 1)</code></td><td><code>--motion-easing-standard</code></td><td><code>tidak dibangun</code></td><td><code>tidak dibangun</code></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2 id="radius">radius</h2>
+      <div class="dok__gulir"><table>
+        <thead><tr><th scope="col">Contoh</th><th scope="col">Token</th><th scope="col">Nilai</th><th scope="col">CSS</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td><span class="contoh contoh--sudut" style="border-radius: var(--radius-sm)"></span></td><td><code>radius.sm</code></td><td><code>4px</code></td><td><code>--radius-sm</code></td><td><code>radius_sm</code></td><td><code>Tokens.radiusSm</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--sudut" style="border-radius: var(--radius-md)"></span></td><td><code>radius.md</code></td><td><code>8px</code></td><td><code>--radius-md</code></td><td><code>radius_md</code></td><td><code>Tokens.radiusMd</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--sudut" style="border-radius: var(--radius-lg)"></span></td><td><code>radius.lg</code></td><td><code>16px</code></td><td><code>--radius-lg</code></td><td><code>radius_lg</code></td><td><code>Tokens.radiusLg</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--sudut" style="border-radius: var(--radius-full)"></span></td><td><code>radius.full</code></td><td><code>999px</code></td><td><code>--radius-full</code></td><td><code>radius_full</code></td><td><code>Tokens.radiusFull</code></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2 id="size">size</h2>
+      <div class="dok__gulir"><table>
+        <thead><tr><th scope="col">Contoh</th><th scope="col">Token</th><th scope="col">Nilai</th><th scope="col">CSS</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--size-target-min)"></span></td><td><code>size.target.min</code></td><td><code>48px</code></td><td><code>--size-target-min</code></td><td><code>size_target_min</code></td><td><code>Tokens.sizeTargetMin</code></td><td>Tinggi minimum elemen yang bisa ditekan</td></tr>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--size-icon-md)"></span></td><td><code>size.icon.md</code></td><td><code>24px</code></td><td><code>--size-icon-md</code></td><td><code>size_icon_md</code></td><td><code>Tokens.sizeIconMd</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--size-icon-lg)"></span></td><td><code>size.icon.lg</code></td><td><code>48px</code></td><td><code>--size-icon-lg</code></td><td><code>size_icon_lg</code></td><td><code>Tokens.sizeIconLg</code></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2 id="space">space</h2>
+      <div class="dok__gulir"><table>
+        <thead><tr><th scope="col">Contoh</th><th scope="col">Token</th><th scope="col">Nilai</th><th scope="col">CSS</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--space-0)"></span></td><td><code>space.0</code></td><td><code>0px</code></td><td><code>--space-0</code></td><td><code>space_0</code></td><td><code>Tokens.space0</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--space-1)"></span></td><td><code>space.1</code></td><td><code>4px</code></td><td><code>--space-1</code></td><td><code>space_1</code></td><td><code>Tokens.space1</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--space-2)"></span></td><td><code>space.2</code></td><td><code>8px</code></td><td><code>--space-2</code></td><td><code>space_2</code></td><td><code>Tokens.space2</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--space-3)"></span></td><td><code>space.3</code></td><td><code>12px</code></td><td><code>--space-3</code></td><td><code>space_3</code></td><td><code>Tokens.space3</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--space-4)"></span></td><td><code>space.4</code></td><td><code>16px</code></td><td><code>--space-4</code></td><td><code>space_4</code></td><td><code>Tokens.space4</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--space-5)"></span></td><td><code>space.5</code></td><td><code>24px</code></td><td><code>--space-5</code></td><td><code>space_5</code></td><td><code>Tokens.space5</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--space-6)"></span></td><td><code>space.6</code></td><td><code>32px</code></td><td><code>--space-6</code></td><td><code>space_6</code></td><td><code>Tokens.space6</code></td><td></td></tr>
+          <tr><td><span class="contoh contoh--ukuran" style="width: var(--space-7)"></span></td><td><code>space.7</code></td><td><code>48px</code></td><td><code>--space-7</code></td><td><code>space_7</code></td><td><code>Tokens.space7</code></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+laporan-uji/
+test-results/
+playwright-report/
+preview/
+.DS_Store

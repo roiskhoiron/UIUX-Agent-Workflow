@@ -130,6 +130,8 @@ forbidden_modules = ["agent.interfaces"]
 [[tool.importlinter.contracts]]
 name = "provider SDK only in integration.infrastructure"
 type = "forbidden"
+# Direct imports only: the composition root reaches the adapter, and through it the SDK, by design.
+allow_indirect_imports = true
 source_modules = [
   "agent.workflow", "agent.execution", "agent.governance", "agent.shared", "agent.interfaces",
   "agent.integration.domain", "agent.integration.application",

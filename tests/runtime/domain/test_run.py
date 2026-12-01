@@ -137,6 +137,7 @@ def test_rejected_required_gate_is_visible():
     run.request_gate(gate_id="g1", kind="arah-konsep", reason="pilih arah", at=AT)
     run.reject_gate("g1", by="lead", note="belum", at=AT)
     assert run.rejected_required_gate() == "arah-konsep"
+    assert run.decision_notes == {"arah-konsep": "belum"} and run.gate_count == 1
     assert run.next_required_gate() is None
 
 

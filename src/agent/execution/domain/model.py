@@ -182,7 +182,9 @@ class Run:
     pending_gate: PendingGate | None = None
     turn: Turn | None = None  # a model turn that has not become a Step yet (paused at a gate)
     call_decisions: dict[str, bool] = field(default_factory=dict)  # tool call id -> approved?
-    gate_decisions: dict[str, bool] = field(default_factory=dict)  # gate kind (before first step) -> approved?
+    gate_decisions: dict[str, bool] = field(default_factory=dict)
+    decision_notes: dict[str, str] = field(default_factory=dict)  # gate kind or tool call id -> human note
+    gate_count: int = 0  # gate kind (before first step) -> approved?
     handoff: JsonDict | None = None
     stopped: StopReason | None = None
     stop_detail: str = ""
@@ -428,6 +430,7 @@ class Run:
             case GateRequested():
                 self.pending_gate = PendingGate(event.gate_id, event.kind, event.reason, event.call_id, event.at)
                 self.turn = Turn.from_dict(event.turn) if event.turn is not None else None
+                self.gate_count += 1
             case GateApproved() | GateRejected():
                 gate = self.pending_gate
                 if gate is None:
@@ -437,6 +440,8 @@ class Run:
                     self.gate_decisions[gate.kind] = approved
                 else:
                     self.call_decisions[gate.call_id] = approved
+                if event.note:
+                    self.decision_notes[gate.call_id or gate.kind] = event.note
                 self.pending_gate = None
             case HandoffProduced():
                 self.handoff = dict(event.handoff)

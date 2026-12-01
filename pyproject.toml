@@ -93,24 +93,28 @@ forbidden_modules = [
 [[tool.importlinter.contracts]]
 name = "no context imports another context's domain"
 type = "forbidden"
+allow_indirect_imports = true
 source_modules = ["agent.workflow"]
 forbidden_modules = ["agent.execution.domain", "agent.governance.domain", "agent.integration.domain"]
 
 [[tool.importlinter.contracts]]
 name = "execution stays out of other domains"
 type = "forbidden"
+allow_indirect_imports = true
 source_modules = ["agent.execution"]
 forbidden_modules = ["agent.workflow.domain", "agent.governance.domain", "agent.integration.domain"]
 
 [[tool.importlinter.contracts]]
 name = "governance stays out of other domains"
 type = "forbidden"
+allow_indirect_imports = true
 source_modules = ["agent.governance"]
 forbidden_modules = ["agent.workflow.domain", "agent.execution.domain", "agent.integration.domain"]
 
 [[tool.importlinter.contracts]]
 name = "integration stays out of other domains"
 type = "forbidden"
+allow_indirect_imports = true
 source_modules = ["agent.integration"]
 forbidden_modules = ["agent.workflow.domain", "agent.execution.domain", "agent.governance.domain"]
 

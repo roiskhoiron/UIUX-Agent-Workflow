@@ -88,13 +88,10 @@ class SkillFlow:
     description: str
     sop: str
     steps: tuple[FlowStep, ...]
-    on_complete_status: TicketStatus | None = None
 
     def __post_init__(self) -> None:
         if not self.steps:
             raise DomainError(f"skill flow {self.name} tidak punya langkah")
-        if self.on_complete_status is TicketStatus.DONE:
-            raise DomainError("skill flow tidak boleh memindah tiket ke Done: Done hanya oleh manusia")
 
     def steps_for(self, size: TicketSize) -> tuple[FlowStep, ...]:
         return tuple(s for s in self.steps if s.runs_for(size))
@@ -204,6 +201,7 @@ class Ticket:
     current_run: str | None = None
     handoffs: list[Handoff] = field(default_factory=list)
     pending_gates: set[str] = field(default_factory=set)
+    open_questions: list[str] = field(default_factory=list)  # asked by a role, waiting for a human
     failure: str = ""
 
     def start_flow(self, flow: str) -> None:
@@ -242,15 +240,26 @@ class Ticket:
         self.position += 1
         self.attempts = 0
         self.current_run = None
+        self.open_questions = []
+        self.failure = ""
         size = handoff.outputs.get("ukuran")
         if size:
             self.set_size(size)
 
-    def record_failed_attempt(self) -> int:
+    def record_failed_attempt(self, reason: str = "") -> int:
         self._ensure_flow_active()
         self.attempts += 1
         self.current_run = None
+        self.failure = reason
         return self.attempts
+
+    def ask(self, questions: tuple[str, ...]) -> None:
+        """A role could not go on without a human answer. The step is run again behind a gate."""
+        self._ensure_flow_active()
+        if not questions:
+            raise DomainError("pertanyaan kosong")
+        self.open_questions = list(questions)
+        self.current_run = None
 
     def reset_attempts(self) -> None:
         self.attempts = 0

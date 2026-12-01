@@ -126,7 +126,7 @@ def test_epic_completion_and_pending_gates_follow_its_tickets():
     assert epic.is_complete and not Epic("kosong", "x").is_complete
 
 
-def test_skill_flow_filters_steps_by_ticket_size_and_never_targets_done():
+def test_skill_flow_filters_steps_by_ticket_size():
     big = frozenset({TicketSize.BESAR})
     flow = SkillFlow(
         "develop-tiket",
@@ -137,14 +137,11 @@ def test_skill_flow_filters_steps_by_ticket_size_and_never_targets_done():
             FlowStep("explore-concepts", "desainer-visual", big),
             FlowStep("build-screens", "prototyper", gates=(GateSpec("arah-konsep", "r", big),)),
         ),
-        TicketStatus.READY_TO_REVIEW,
     )
     assert [s.skill for s in flow.steps_for(TicketSize.KECIL)] == ["build-screens"]
     assert len(flow.steps_for(TicketSize.BESAR)) == 3
     gate = flow.steps[2].gates[0]
     assert gate.applies_to(TicketSize.BESAR) and not gate.applies_to(TicketSize.KECIL)
-    with pytest.raises(DomainError, match="Done hanya oleh manusia"):
-        SkillFlow("x", "d", "sop", flow.steps, TicketStatus.DONE)
     with pytest.raises(DomainError, match="tidak punya langkah"):
         SkillFlow("x", "d", "sop", ())
 
@@ -183,3 +180,15 @@ def test_handoff_schema():
 def test_handoff_rejects_invalid_payloads(payload, message):
     with pytest.raises(DomainError, match=message):
         Handoff.from_payload(payload, skill="s", role="r")
+
+
+def test_a_question_clears_the_run_and_is_answered_by_the_next_handoff():
+    t = ticket()
+    t.start_flow("develop-tiket")
+    t.begin_run("run-1")
+    with pytest.raises(DomainError, match="pertanyaan kosong"):
+        t.ask(())
+    t.ask(("Token peringatan baru boleh?",))
+    assert t.open_questions == ["Token peringatan baru boleh?"] and t.current_run is None
+    t.record_handoff(done_handoff())
+    assert t.open_questions == []

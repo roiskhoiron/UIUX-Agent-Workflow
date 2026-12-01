@@ -22,6 +22,7 @@ Executor = Callable[[Mapping[str, Any], ToolContext], str]
 Redact = Callable[[str], str]
 SKIP_DIRS = {".git", ".agent", "node_modules", "__pycache__"}
 MAX_FILE_BYTES = 1_000_000
+MAX_SEARCH_RESULTS = 500
 
 
 @dataclass(frozen=True)
@@ -131,7 +132,7 @@ def file_tools(ws: Workspace) -> list[Tool]:
         except re.error as error:
             raise ToolError(f"pola regex tidak sah: {error}") from None
         base = ws.resolve_read(args.get("path", "."))
-        limit, hits = int(args.get("max_results", 100)), []
+        limit, hits = min(max(int(args.get("max_results", 100)), 1), MAX_SEARCH_RESULTS), []
         files = [base] if base.is_file() else list(_walk(base))
         for file in files:
             if file.stat().st_size > MAX_FILE_BYTES:

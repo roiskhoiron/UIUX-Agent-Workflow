@@ -84,6 +84,37 @@ def test_reads_and_writes_cannot_leave_the_workspace_or_touch_protected_files(re
     assert (ws.root.parent / "luar.txt").read_text(encoding="utf-8") == "di luar"
 
 
+def test_git_and_env_files_of_the_spec_repository_are_not_readable(registry, ws):
+    (ws.spec_root / ".git").mkdir()
+    (ws.spec_root / ".git" / "config").write_text("token=rahasia", encoding="utf-8")
+    (ws.spec_root / ".env").write_text("KUNCI=rahasia", encoding="utf-8")
+    for path in (
+        "~/.agent-workflow/uiux/.git/config",
+        "~/.agent-workflow/uiux/.env",
+        "~/.agent-workflow/uiux/skills/../.env",
+    ):
+        result = run(registry, "read_file", path=path)
+        assert result.is_error and "rahasia" not in result.content.replace("berkas rahasia", "")
+    assert ".git" not in run(registry, "list_dir", path="~/.agent-workflow/uiux").content
+
+
+def test_search_result_limit_is_bounded(registry, ws):
+    (ws.root / "banyak.txt").write_text("x\n" * 2000, encoding="utf-8")
+    assert (
+        registry.execute(ToolCall("c", "search_text", {"pattern": "x", "max_results": 0}), CTX).content.count(
+            "banyak.txt"
+        )
+        == 1
+    )
+    big = ToolRegistry(file_tools(ws), output_limit=10**6)
+    assert (
+        big.execute(ToolCall("c", "search_text", {"pattern": "x", "max_results": 10**9}), CTX).content.count(
+            "banyak.txt"
+        )
+        == 500
+    )
+
+
 def test_symlink_pointing_outside_is_caught(registry, ws):
     os.symlink(ws.root.parent, ws.root / "prototypes" / "keluar")
     assert run(registry, "read_file", path="prototypes/keluar/luar.txt").is_error
@@ -173,3 +204,9 @@ def test_workspace_relative_names(ws):
     assert ws.relative(ws.spec_root / "skills") == "~/.agent-workflow/uiux/skills"
     with pytest.raises(ToolError):
         ws.resolve_write("a\x00b")
+
+
+def test_ticket_file_with_a_byte_order_mark_still_has_its_frontmatter(tmp_path):
+    (tmp_path / "UX-7.md").write_bytes("\ufeff---\njudul: Dari Windows\nukuran: kecil\n---\n\nIsi.\n".encode())
+    snapshot = LocalTicketPlatform(tmp_path).read(TicketId("UX-7"))
+    assert snapshot.title == "Dari Windows" and snapshot.size == "kecil" and snapshot.body == "Isi."

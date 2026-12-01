@@ -74,6 +74,16 @@ def test_protected_and_escaping_paths_cannot_be_read_either():
     assert effect("prototyper", "read_file", path="tokens/color.json") is Effect.ALLOW
 
 
+@pytest.mark.parametrize(
+    "path",
+    ["~/.agent-workflow/uiux/.git/config", "~/.agent-workflow/uiux/.env", "~/.agent-workflow/uiux/x/.env.local",
+     "vendor/.git/config", "a/b/.agent/runs/r/events.jsonl", "prototypes/UX-1/.env"],
+)  # fmt: skip
+def test_git_state_and_env_files_are_protected_at_any_depth_and_in_the_spec_repository(path):
+    assert effect("prototyper", "read_file", path=path) is Effect.DENY
+    assert effect("prototyper", "write_file", path=path) is Effect.DENY
+
+
 def test_spec_repository_is_readable_through_its_alias_but_never_writable():
     alias = "~/.agent-workflow/uiux/skills/_shared/rules.md"
     assert SCOPE.normalize(alias) == "spec:skills/_shared/rules.md"
@@ -106,6 +116,10 @@ def test_write_requires_approval_flag():
         ("python3 tools/lint-tokens.py $(cat .env)", Effect.DENY),
         ("python3 tools/lint-tokens.py ../../luar", Effect.DENY),
         ("python3 tools/lint-tokens.py /etc/passwd", Effect.DENY),
+        ("node tools/test-states.cjs --out=/etc/x", Effect.DENY),
+        ("node tools/test-states.cjs --out=../../x", Effect.DENY),
+        ("node tools/test-states.cjs --out=~/x", Effect.DENY),
+        ("node tools/test-states.cjs --out=laporan-uji/states", Effect.ALLOW),
         ("python3 'tools/lint-tokens.py", Effect.DENY),
         ("   ", Effect.DENY),
     ],

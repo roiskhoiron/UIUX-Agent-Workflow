@@ -50,7 +50,7 @@ class LocalTicketPlatform:
         path = self._path(ticket_id)
         if not path.is_file():
             raise DomainError(f"tiket {ticket_id} tidak ditemukan di {self._dir} (buat {path.name})")
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")  # tolerate a byte-order mark from Windows editors
         meta: dict[str, str] = {}
         if text.startswith("---\n") and (end := text.find("\n---", 4)) != -1:
             for line in text[4:end].splitlines():

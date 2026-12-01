@@ -18,6 +18,7 @@ COMMAND_TOOL = "run_command"
 TICKET_UPDATE_TOOL = "ticket_update"
 SPEC_PREFIX = "spec:"  # normalized form of a path inside the spec repository (read-only)
 _SHELL_CHARS = set(";|&$`<>\n\\")
+PROTECTED_NAMES = frozenset({".agent", ".git"})
 
 
 class Effect(StrEnum):
@@ -60,7 +61,6 @@ class PathScope:
 
     write: tuple[str, ...] = ()
     approval: tuple[ApprovalRule, ...] = ()
-    protected: tuple[str, ...] = (".agent", ".agent/*", ".git", ".git/*", ".env", ".env.*", "*/.env", "*/.env.*")
     spec_aliases: tuple[str, ...] = ()
 
     def normalize(self, path: str) -> str:
@@ -84,7 +84,9 @@ class PathScope:
         return clean
 
     def is_protected(self, normalized: str) -> bool:
-        return any(fnmatchcase(normalized, p) for p in self.protected)
+        """Runtime state, git internals, and env files are off limits wherever they sit, also in the spec repository."""
+        parts = normalized.removeprefix(SPEC_PREFIX).split("/")
+        return any(p in PROTECTED_NAMES or p == ".env" or p.startswith(".env.") for p in parts)
 
     def can_write(self, normalized: str) -> bool:
         if normalized.startswith(SPEC_PREFIX) or self.is_protected(normalized):
@@ -174,8 +176,9 @@ class PermissionPolicy:
         if not any(words[: len(prefix)] == prefix for prefix in policy.commands):
             return Decision.deny(f"perintah tidak ada di daftar izin peran '{policy.role}': {words[0]}")
         for word in words[1:]:
-            if word.startswith(("/", "~")) or ".." in word.replace("\\", "/").split("/"):
-                return Decision.deny(f"argumen perintah keluar dari workspace: {word}")
+            for value in {word, word.partition("=")[2]} - {""}:  # also the value of --option=value
+                if value.startswith(("/", "~")) or ".." in value.replace("\\", "/").split("/"):
+                    return Decision.deny(f"argumen perintah keluar dari workspace: {word}")
         return Decision.allow()
 
     def _ticket_update(self, arguments: Mapping[str, Any]) -> Decision:

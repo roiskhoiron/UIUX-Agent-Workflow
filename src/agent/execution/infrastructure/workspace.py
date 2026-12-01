@@ -22,11 +22,11 @@ class Workspace:
         raw = path.strip().replace("\\", "/")
         alias = self.spec_alias.rstrip("/")
         if raw == alias or raw.startswith(alias + "/"):
-            return self._inside(self.spec_root, raw[len(alias) :].lstrip("/") or ".", "repo spec")
-        return self._guarded(raw)
+            return self._guarded(self.spec_root, raw[len(alias) :].lstrip("/") or ".", "repo spec")
+        return self._guarded(self.root, raw, "workspace")
 
     def resolve_write(self, path: str) -> Path:
-        return self._guarded(path.strip().replace("\\", "/"))
+        return self._guarded(self.root, path.strip().replace("\\", "/"), "workspace")
 
     def relative(self, target: Path) -> str:
         for base, prefix in ((self.root, ""), (self.spec_root, self.spec_alias.rstrip("/") + "/")):
@@ -36,9 +36,9 @@ class Workspace:
                 continue
         return target.name
 
-    def _guarded(self, raw: str) -> Path:
-        target = self._inside(self.root, raw, "workspace")
-        parts = set(target.relative_to(self.root.resolve()).parts)
+    def _guarded(self, base: Path, raw: str, label: str) -> Path:
+        target = self._inside(base, raw, label)
+        parts = set(target.relative_to(base.resolve()).parts)
         if parts & PROTECTED_NAMES or any(p == ".env" or p.startswith(".env.") for p in parts):
             raise ToolError(f"'{raw}' adalah state runtime, git, atau berkas rahasia")
         return target

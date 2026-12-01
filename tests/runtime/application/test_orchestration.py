@@ -194,6 +194,9 @@ def test_run_epic_runs_every_ticket_and_one_waiting_ticket_does_not_block_the_ne
     assert w.epics.get("batch-1").is_complete
     with pytest.raises(DomainError):
         RunEpic(w.run_ticket).execute("batch-2", [], "develop-tiket")
+    with pytest.raises(DomainError, match="lebih dari sekali: UX-1"):
+        RunEpic(w.run_ticket).execute("batch-2", ["UX-1", "UX-2", "UX-1"], "develop-tiket")
+    assert w.epics.get("batch-2") is None  # refused before anything ran
 
 
 def test_tool_gate_inside_a_step_pauses_the_ticket():
@@ -247,3 +250,44 @@ def test_run_ids_are_never_reused_across_processes():
     ids = SequentialRunIds(Frozen(), lambda run_id: run_id in taken)
     assert ids.next("UX-1", "open-pr") == "UX-1-open-pr-20260101000001-2"
     assert ids.next("UX-1", "open-pr") == "UX-1-open-pr-20260101000001-3"
+
+
+def test_a_second_gate_in_the_same_run_replaces_the_first_on_the_ticket():
+    def rule(role, c):
+        return (
+            PolicyVerdict("needs_approval", "r", "token-komponen-bersama")
+            if c.name == "write_file"
+            else PolicyVerdict("allow")
+        )
+
+    script = [
+        handoff(),
+        call("write_file", id="a", path="tokens/a", content="x"),
+        call("write_file", id="b", path="tokens/b", content="x"),
+    ]
+    w = World(script, fallback=lambda _: handoff(), policy=StaticPolicy(rule))
+    report = w.run_ticket.execute("UX-1", "develop-tiket")
+    first = report.gate_id
+    w.approve.execute(report.gate_run, by="lead")
+    report = w.resume.execute(report.gate_run)
+    assert report.gate_id != first and w.epics.get("tiket-UX-1").pending_gates == {report.gate_id}
+
+
+def test_an_unknown_ticket_size_from_a_role_is_a_failed_attempt_not_a_crash():
+    w = World(
+        [handoff(outputs={"ukuran": "raksasa"}), handoff(outputs={"ukuran": "kecil"})], fallback=lambda _: handoff()
+    )
+    report = w.run_ticket.execute("UX-1", "develop-tiket")
+    assert [s.outcome for s in report.steps[:2]] == ["gagal", "selesai"] and report.gate_kind == "situs-publik"
+    ticket = w.epics.get("tiket-UX-1").tickets[0]
+    assert ticket.size.value == "kecil" and [h.skill for h in ticket.handoffs][:1] == ["size-design"]
+
+
+def test_continuing_a_dry_run_flow_with_real_writes_is_refused():
+    w = World(fallback=lambda _: handoff())
+    report = w.run_ticket.execute("UX-1", "develop-tiket", dry_run=True)
+    with pytest.raises(DomainError, match="sedang berjalan dalam mode dry-run"):
+        w.run_ticket.execute("UX-1", "develop-tiket", dry_run=False)
+    w.approve.execute(report.gate_run, by="rina")
+    assert w.resume.execute(report.gate_run).state == "completed"
+    assert w.run_ticket.execute("UX-2", "develop-tiket", dry_run=False).waiting  # another ticket is free to differ

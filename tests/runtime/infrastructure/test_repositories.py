@@ -98,8 +98,56 @@ def test_epic_round_trip_and_handoff_files(tmp_path):
     assert repo.list_ids() == ["batch-1"]
 
 
-def test_epic_id_cannot_escape_the_state_folder(tmp_path):
+def test_epic_ids_are_validated_so_two_ids_never_share_a_file(tmp_path):
+    for bad in ("../../luar", "a/b", ".tersembunyi", "", "a b"):
+        with pytest.raises(DomainError, match="id epic tidak sah"):
+            Epic(bad, "x")
     repo = FileEpicRepository(tmp_path / "epics")
-    repo.save(Epic("../../luar", "x"))
-    assert [p.name for p in (tmp_path / "epics").iterdir()] == ["_.._luar.json"]
-    assert not (tmp_path.parent / "luar.json").exists()
+    repo.save(Epic("a_b", "satu"))
+    repo.save(Epic("a.b", "dua"))
+    assert repo.list_ids() == ["a.b", "a_b"] and repo.get("a_b").title == "satu"
+
+
+def test_a_torn_last_line_is_cut_off_before_the_log_grows_again(tmp_path):
+    repo = FileRunRepository(tmp_path / "runs")
+    run = sample_run()
+    repo.append(run.id, run.pull_events())
+    with repo.path(run.id).open("a", encoding="utf-8") as handle:
+        handle.write('{"type": "StepCompleted", "run_id": "UX-1-wire-states-1", "ind')  # the process died here
+    again = Run.replay(repo.load(run.id))
+    again.add_step(Turn("lanjut"), at=AT)
+    repo.append(again.id, again.pull_events())
+    again.add_step(Turn("lagi"), at=AT)
+    repo.append(again.id, again.pull_events())
+    final = Run.replay(repo.load(run.id))
+    assert [s.index for s in final.steps] == [0, 1, 2] and final.steps[2].text == "lagi"
+    assert all(line.endswith("}") for line in repo.path(run.id).read_text(encoding="utf-8").splitlines())
+
+
+def test_handoff_files_mirror_the_ticket_after_the_flow_is_run_again(tmp_path):
+    repo = FileEpicRepository(tmp_path / "epics")
+    ticket = Ticket(TicketId("UX-1"), "x")
+    ticket.start_flow("develop-tiket")
+    ticket.record_handoff(Handoff("a", "r", HandoffStatus.SELESAI, "lama-1"))
+    ticket.record_handoff(Handoff("b", "r", HandoffStatus.SELESAI, "lama-2"))
+    epic = Epic("e1", "x", [ticket])
+    repo.save(epic)
+    ticket.complete_flow()
+    ticket.start_flow("develop-tiket")
+    ticket.record_handoff(Handoff("a", "r", HandoffStatus.SELESAI, "BARU-1"))
+    repo.save(epic)
+    folder = repo.handoff_dir("e1", "UX-1")
+    assert {p.name: json.loads(p.read_text(encoding="utf-8"))["summary"] for p in folder.iterdir()} == {
+        "01-a.json": "BARU-1"
+    }
+
+
+def test_secrets_never_reach_the_epic_state_or_the_handoff_files(tmp_path):
+    repo = FileEpicRepository(tmp_path / "epics", redact=Redactor(("sk-rahasia-sekali",)).redact)
+    ticket = Ticket(TicketId("UX-1"), "judul sk-rahasia-sekali", "isi sk-rahasia-sekali")
+    ticket.start_flow("develop-tiket")
+    ticket.record_handoff(Handoff("a", "r", HandoffStatus.SELESAI, "ringkasan sk-rahasia-sekali"))
+    repo.save(Epic("e1", "x", [ticket]))
+    text = "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "epics").rglob("*.json"))
+    assert "sk-rahasia-sekali" not in text and text.count("[DISAMARKAN]") == 4
+    assert repo.get("e1").tickets[0].dry_run is True

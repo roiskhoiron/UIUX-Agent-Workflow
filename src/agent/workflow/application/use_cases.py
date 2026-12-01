@@ -31,6 +31,9 @@ class RunEpic:
     def execute(self, epic_id: str, ticket_ids: Sequence[str], flow: str, *, dry_run: bool = True) -> EpicReport:
         if not ticket_ids:
             raise DomainError("epic butuh minimal satu tiket")
+        repeated = sorted({t for t in ticket_ids if list(ticket_ids).count(t) > 1})
+        if repeated:
+            raise DomainError(f"tiket disebut lebih dari sekali: {', '.join(repeated)}")
         report = EpicReport(epic_id, flow)
         for ticket_id in ticket_ids:
             report.tickets.append(self._run_ticket.execute(ticket_id, flow, epic_id=epic_id, dry_run=dry_run))

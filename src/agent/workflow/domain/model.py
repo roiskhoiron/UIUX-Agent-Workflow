@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
 from agent.shared.kernel import DomainError, TicketId
+
+_EPIC_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
 class TicketStatus(StrEnum):
@@ -203,15 +206,22 @@ class Ticket:
     pending_gates: set[str] = field(default_factory=set)
     open_questions: list[str] = field(default_factory=list)  # asked by a role, waiting for a human
     failure: str = ""
+    dry_run: bool | None = None  # mode of the flow in progress; one flow never mixes dry-run and real writes
 
-    def start_flow(self, flow: str) -> None:
-        if self.flow_state in (FlowState.RUNNING, FlowState.WAITING_GATE) and self.flow != flow:
+    def start_flow(self, flow: str, *, dry_run: bool = True) -> None:
+        active = self.flow_state in (FlowState.RUNNING, FlowState.WAITING_GATE)
+        if active and self.flow != flow:
             raise DomainError(f"tiket {self.id} masih menjalankan flow {self.flow}")
-        if self.flow == flow and self.flow_state in (FlowState.RUNNING, FlowState.WAITING_GATE):
-            return  # resuming the same flow
-        self.flow, self.flow_state = flow, FlowState.RUNNING
+        if active:  # resuming the same flow
+            if self.dry_run is not None and self.dry_run != dry_run:
+                mode = "dry-run" if self.dry_run else "execute"
+                raise DomainError(
+                    f"flow {flow} tiket {self.id} sedang berjalan dalam mode {mode}: lanjutkan dengan mode yang sama"
+                )
+            return
+        self.flow, self.flow_state, self.dry_run = flow, FlowState.RUNNING, dry_run
         self.position, self.attempts, self.current_run, self.failure = 0, 0, None, ""
-        self.handoffs = []
+        self.handoffs, self.open_questions, self.pending_gates = [], [], set()
 
     def begin_run(self, run_id: str) -> None:
         self._ensure_flow_active()
@@ -221,6 +231,17 @@ class Ticket:
         self._ensure_flow_active()
         self.pending_gates.add(gate_id)
         self.flow_state = FlowState.WAITING_GATE
+
+    def wait_at(self, gate_id: str) -> None:
+        """The current run waits at this gate. A run waits at one gate at a time, so earlier ones are decided."""
+        self._ensure_flow_active()
+        self.pending_gates = {gate_id}
+        self.flow_state = FlowState.WAITING_GATE
+
+    def gates_decided(self) -> None:
+        self.pending_gates = set()
+        if self.flow_state is FlowState.WAITING_GATE:
+            self.flow_state = FlowState.RUNNING
 
     def close_gate(self, gate_id: str) -> None:
         if gate_id not in self.pending_gates:
@@ -236,15 +257,16 @@ class Ticket:
             raise DomainError("tiket tidak bisa maju selama ada Gate yang menunggu keputusan")
         if handoff.status is not HandoffStatus.SELESAI:
             raise DomainError("hanya handoff berstatus selesai yang memajukan tiket")
+        size = handoff.outputs.get("ukuran")
+        new_size = _size(size) if size else None  # checked before anything changes: all or nothing
         self.handoffs.append(handoff)
         self.position += 1
         self.attempts = 0
         self.current_run = None
         self.open_questions = []
         self.failure = ""
-        size = handoff.outputs.get("ukuran")
-        if size:
-            self.set_size(size)
+        if new_size is not None:
+            self.size = new_size
 
     def record_failed_attempt(self, reason: str = "") -> int:
         self._ensure_flow_active()
@@ -265,11 +287,7 @@ class Ticket:
         self.attempts = 0
 
     def set_size(self, value: str) -> None:
-        try:
-            self.size = TicketSize(value.strip().lower())
-        except ValueError:
-            allowed = ", ".join(s.value for s in TicketSize)
-            raise DomainError(f"ukuran tiket harus salah satu dari: {allowed}") from None
+        self.size = _size(value)
 
     def complete_flow(self) -> None:
         self._ensure_flow_active()
@@ -297,6 +315,14 @@ class Ticket:
             raise DomainError(f"tiket {self.id} tidak sedang menjalankan flow")
 
 
+def _size(value: str) -> TicketSize:
+    try:
+        return TicketSize(value.strip().lower())
+    except ValueError:
+        allowed = ", ".join(s.value for s in TicketSize)
+        raise DomainError(f"ukuran tiket harus salah satu dari: {allowed} (dapat: {value!r})") from None
+
+
 @dataclass
 class Epic:
     """Aggregate root. In the specs this is a batch: tickets planned and run together."""
@@ -306,8 +332,8 @@ class Epic:
     tickets: list[Ticket] = field(default_factory=list)
 
     def __post_init__(self) -> None:
-        if not self.id.strip():
-            raise DomainError("id epic tidak boleh kosong")
+        if not _EPIC_ID.match(self.id):
+            raise DomainError(f"id epic tidak sah: {self.id!r} (huruf, angka, titik, garis bawah, tanda hubung)")
         ids = [t.id for t in self.tickets]
         if len(ids) != len(set(ids)):
             raise DomainError("epic memuat tiket yang sama dua kali")

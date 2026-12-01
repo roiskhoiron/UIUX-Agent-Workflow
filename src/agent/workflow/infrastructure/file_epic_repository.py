@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -12,8 +13,8 @@ from agent.workflow.domain.model import Epic, FlowState, Handoff, Ticket, Ticket
 
 
 class FileEpicRepository:
-    def __init__(self, epics_dir: Path) -> None:
-        self._dir = epics_dir
+    def __init__(self, epics_dir: Path, *, redact: Callable[[str], str] = lambda s: s) -> None:
+        self._dir, self._redact = epics_dir, redact
 
     def get(self, epic_id: str) -> Epic | None:
         path = self._path(epic_id)
@@ -27,17 +28,23 @@ class FileEpicRepository:
         body = {"id": epic.id, "title": epic.title, "tickets": [_dump(t) for t in epic.tickets]}
         path = self._path(epic.id)
         temp = path.with_suffix(".json.tmp")
-        temp.write_text(json.dumps(body, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temp.write_text(self._json(body), encoding="utf-8")
         os.replace(temp, path)  # atomic: a crash never leaves half an epic
         for ticket in epic.tickets:
             folder = self.handoff_dir(epic.id, ticket.id.value)
-            for number, handoff in enumerate(ticket.handoffs, 1):
-                file = folder / f"{number:02d}-{handoff.skill}.json"
-                if not file.is_file():
+            wanted = {f"{n:02d}-{h.skill}.json": self._json(h.to_dict()) for n, h in enumerate(ticket.handoffs, 1)}
+            if folder.is_dir():
+                for stale in folder.glob("*.json"):  # e.g. from an earlier pass through the flow
+                    if stale.name not in wanted:
+                        stale.unlink()
+            for name, text in wanted.items():
+                file = folder / name
+                if not file.is_file() or file.read_text(encoding="utf-8") != text:
                     folder.mkdir(parents=True, exist_ok=True)
-                    file.write_text(
-                        json.dumps(handoff.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-                    )
+                    file.write_text(text, encoding="utf-8")
+
+    def _json(self, value: dict[str, Any]) -> str:
+        return self._redact(json.dumps(value, ensure_ascii=False, indent=2)) + "\n"
 
     def find_by_run(self, run_id: str) -> Epic | None:
         for epic_id in self.list_ids():
@@ -50,14 +57,10 @@ class FileEpicRepository:
         return sorted(p.stem for p in self._dir.glob("*.json")) if self._dir.is_dir() else []
 
     def handoff_dir(self, epic_id: str, ticket_id: str) -> Path:
-        return self._dir / _safe(epic_id) / "handoffs" / ticket_id
+        return self._dir / epic_id / "handoffs" / ticket_id
 
     def _path(self, epic_id: str) -> Path:
-        return self._dir / f"{_safe(epic_id)}.json"
-
-
-def _safe(epic_id: str) -> str:
-    return "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in epic_id).lstrip(".") or "epic"
+        return self._dir / f"{epic_id}.json"  # safe as a file name: Epic validates its id
 
 
 def _dump(t: Ticket) -> dict[str, Any]:
@@ -76,6 +79,7 @@ def _dump(t: Ticket) -> dict[str, Any]:
         "pending_gates": sorted(t.pending_gates),
         "open_questions": list(t.open_questions),
         "failure": t.failure,
+        "dry_run": t.dry_run,
     }
 
 
@@ -95,4 +99,5 @@ def _ticket(d: dict[str, Any]) -> Ticket:
         pending_gates=set(d.get("pending_gates", [])),
         open_questions=list(d.get("open_questions", [])),
         failure=d.get("failure", ""),
+        dry_run=d.get("dry_run"),
     )

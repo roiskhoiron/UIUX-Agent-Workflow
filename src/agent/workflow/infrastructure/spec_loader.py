@@ -76,7 +76,7 @@ class SpecLoader:
             problems.append(f"folder peran tidak ada: {self._roles_dir}")
             return roles
         for path in sorted(self._roles_dir.glob("*.md")):
-            meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+            meta, body = parse_frontmatter(path.read_text(encoding="utf-8-sig"))
             name = meta.get("name", "")
             if name != path.stem:
                 problems.append(f"{path.name}: frontmatter name '{name}' tidak sama dengan nama berkas")
@@ -136,7 +136,7 @@ class SpecLoader:
             folder = path.parent.name
             if folder.startswith("_"):
                 continue
-            meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+            meta, body = parse_frontmatter(path.read_text(encoding="utf-8-sig"))
             if meta.get("name") != folder:
                 problems.append(f"skills/{folder}/SKILL.md: frontmatter name '{meta.get('name', '')}' bukan '{folder}'")
                 continue
@@ -164,6 +164,9 @@ class SpecLoader:
         if name not in sops:
             problems.append(f"{where}: skills/{name}/SKILL.md tidak ada")
             return None
+        for key in cfg:
+            if key not in ("lead", "step_roles", "sizes", "gates"):
+                problems.append(f"agent.toml: [flows.{name}] kunci tidak dikenal: {key}")
         lead = cfg.get("lead")
         if not lead:
             problems.append(f"agent.toml: [flows.{name}] butuh 'lead' (peran yang memimpin flow)")

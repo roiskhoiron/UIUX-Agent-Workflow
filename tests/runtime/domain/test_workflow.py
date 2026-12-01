@@ -105,8 +105,9 @@ def test_epic_owns_unique_tickets():
         epic.add_ticket(ticket("UX-1"))
     with pytest.raises(DomainError):
         Epic("batch", "x", [ticket("UX-1"), ticket("UX-1")])
-    with pytest.raises(DomainError):
-        Epic(" ", "x")
+    for bad in (" ", "../x", "a/b", ".x"):
+        with pytest.raises(DomainError, match="id epic tidak sah"):
+            Epic(bad, "x")
     with pytest.raises(DomainError, match="tidak ada di epic"):
         epic.ticket(TicketId("UX-9"))
     assert epic.has_ticket(TicketId("UX-2")) and not epic.is_complete
@@ -192,3 +193,35 @@ def test_a_question_clears_the_run_and_is_answered_by_the_next_handoff():
     assert t.open_questions == ["Token peringatan baru boleh?"] and t.current_run is None
     t.record_handoff(done_handoff())
     assert t.open_questions == []
+
+
+def test_an_invalid_size_in_a_handoff_changes_nothing():
+    t = ticket()
+    t.start_flow("validate-tiket")
+    with pytest.raises(DomainError, match="ukuran tiket"):
+        t.record_handoff(done_handoff(ukuran="raksasa"))
+    assert t.position == 0 and t.handoffs == [] and t.size is None  # all or nothing
+
+
+def test_a_flow_never_mixes_dry_run_and_real_writes():
+    t = ticket()
+    t.start_flow("develop-tiket", dry_run=True)
+    t.start_flow("develop-tiket", dry_run=True)
+    with pytest.raises(DomainError, match="mode dry-run"):
+        t.start_flow("develop-tiket", dry_run=False)
+    t.complete_flow()
+    t.start_flow("develop-tiket", dry_run=False)  # a finished flow may be run again for real
+    assert t.dry_run is False and t.position == 0
+
+
+def test_a_run_waits_at_one_gate_at_a_time():
+    t = ticket()
+    t.start_flow("develop-tiket")
+    t.wait_at("run-1-g1")
+    t.wait_at("run-1-g2")  # the first was decided, the same run now waits at a second gate
+    assert t.pending_gates == {"run-1-g2"} and t.flow_state is FlowState.WAITING_GATE
+    t.gates_decided()
+    assert t.pending_gates == set() and t.flow_state is FlowState.RUNNING
+    t.fail_flow("x")
+    t.start_flow("develop-tiket")
+    assert t.pending_gates == set() and t.open_questions == []

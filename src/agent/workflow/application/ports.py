@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
 from agent.shared.kernel import DomainError, TicketId
@@ -118,4 +118,3 @@ class OrchestrationSettings:
     default_size: str = "sedang"
     retry_limit: int = 1  # failed attempts of one step before a human is asked (gate "eskalasi")
     spec_alias: str = "~/.agent-workflow/uiux"
-    extra: Mapping[str, Any] = field(default_factory=dict)

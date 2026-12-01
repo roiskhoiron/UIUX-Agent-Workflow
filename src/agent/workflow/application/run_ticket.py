@@ -80,7 +80,7 @@ class RunTicket:
         tid = TicketId(ticket_id)
         epic = self._epic(epic_id or f"tiket-{ticket_id}", tid)
         ticket = epic.ticket(tid)
-        ticket.start_flow(flow.name)
+        ticket.start_flow(flow.name, dry_run=dry_run)
         report = TicketReport(ticket_id, epic.id, flow.name, "", 0, 0)
 
         while True:
@@ -141,13 +141,11 @@ class RunTicket:
         record = StepRecord(step.skill, step.role, result.run_id, result.state)
         report.steps.append(record)
         if result.state == "gate":
-            if result.gate_id not in ticket.pending_gates:
-                ticket.open_gate(result.gate_id)
+            ticket.wait_at(result.gate_id)
             report.gate_id, report.gate_kind = result.gate_id, result.gate_kind
             report.gate_reason, report.gate_run = result.gate_reason, result.run_id
             return False
-        for gate_id in list(ticket.pending_gates):  # the run moved on, so its gate was decided
-            ticket.close_gate(gate_id)
+        ticket.gates_decided()  # the run moved on, so its gate was decided
         if result.state == "interrupted":
             return False
         if result.gate_rejected:
@@ -163,7 +161,12 @@ class RunTicket:
                 return True
             record.outcome = handoff.status.value
             if handoff.status is HandoffStatus.SELESAI:
-                ticket.record_handoff(handoff)
+                try:
+                    ticket.record_handoff(handoff)
+                except DomainError as error:  # e.g. an unknown ticket size in outputs.ukuran
+                    ticket.record_failed_attempt(f"handoff ditolak: {error}")
+                    record.outcome = "gagal"
+                    return True
                 if not dry_run:
                     self._docs.publish(ticket.id, f"handoff/{ticket.position:02d}-{step.skill}.json", _json(handoff))
                 return True

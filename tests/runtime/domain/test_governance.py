@@ -8,7 +8,7 @@ from agent.integration.domain.redaction import MASK, NetworkAllowlist, Redactor
 from agent.shared.kernel import DomainError
 
 SCOPE = PathScope(
-    write=("prototypes/*", "docs/tickets/*"),
+    write=("prototypes/*", "docs/tickets/*", "tokens/*"),
     approval=(
         ApprovalRule("tokens/*", "token-komponen-bersama"),
         ApprovalRule("prototypes/shared/*", "token-komponen-bersama"),
@@ -148,3 +148,9 @@ def test_redactor_masks_secrets_longest_first():
     assert r.redact("abc tetap") == "abc tetap"  # too short to be a secret
     assert NetworkAllowlist(frozenset({"api.anthropic.com"})).allows("API.anthropic.com ")
     assert not NetworkAllowlist(frozenset()).allows("contoh.id")
+
+
+def test_approval_is_only_asked_for_paths_the_role_may_write_at_all():
+    scope = PathScope(write=("docs/tickets/*",), approval=SCOPE.approval)
+    policy = PermissionPolicy({"qa": RolePolicy("qa", frozenset({"write_file"}), scope)})
+    assert policy.evaluate("qa", "write_file", {"path": "tokens/color.json"}).effect is Effect.DENY

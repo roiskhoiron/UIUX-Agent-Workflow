@@ -151,11 +151,11 @@ class PermissionPolicy:
             return Decision.deny("repo spec hanya-baca")
         if policy.scope.is_protected(normalized):
             return Decision.deny(f"'{normalized}' adalah state runtime, git, atau berkas rahasia: tidak ditulis agen")
+        if not policy.scope.can_write(normalized):
+            return Decision.deny(f"'{normalized}' di luar batas berkas peran '{policy.role}'")
         rule = policy.scope.approval_for(normalized)
         if rule is not None:
             return Decision.needs_approval(rule.gate_kind, f"menulis '{normalized}' butuh izin manusia")
-        if not policy.scope.can_write(normalized):
-            return Decision.deny(f"'{normalized}' di luar batas berkas peran '{policy.role}'")
         if policy.write_requires_approval:
             return Decision.needs_approval("tulis", f"peran '{policy.role}' menulis '{normalized}' hanya dengan izin")
         return Decision.allow()

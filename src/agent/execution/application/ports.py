@@ -40,6 +40,7 @@ class Message:
     text: str = ""
     tool_calls: tuple[ToolCall, ...] = ()
     tool_results: tuple[ToolResult, ...] = ()
+    provider_content: tuple[Mapping[str, Any], ...] = ()  # opaque: only the adapter that produced it reads it
 
 
 @dataclass(frozen=True)
@@ -55,6 +56,7 @@ class ModelRequest:
     messages: tuple[Message, ...]
     tools: tuple[ToolSpec, ...]
     max_output_tokens: int
+    history_edited: bool = False  # earlier turns were compacted; adapters that bind history must adapt
 
 
 @dataclass(frozen=True)
@@ -63,6 +65,7 @@ class ModelResponse:
     tool_calls: tuple[ToolCall, ...] = ()
     input_tokens: int = 0
     output_tokens: int = 0
+    provider_content: tuple[Mapping[str, Any], ...] = ()
 
 
 class ModelError(Exception):

@@ -12,7 +12,7 @@ DROPPED = "[hasil alat dibuang untuk menghemat konteks; panggil ulang alatnya bi
 def build_messages(run: Run) -> tuple[Message, ...]:
     messages = [Message("user", run.prompt + _human_decisions(run))]
     for step in run.steps:
-        messages.append(Message("assistant", step.text, step.tool_calls))
+        messages.append(Message("assistant", step.text, step.tool_calls, provider_content=step.provider_content))
         if step.tool_results or step.feedback:
             compacted = step.index <= run.compacted_upto
             results = tuple(_for_model(r, compacted) for r in step.tool_results)

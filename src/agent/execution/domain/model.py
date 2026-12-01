@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any
 
@@ -111,9 +111,10 @@ class Turn:
     tool_results: tuple[ToolResult, ...] = ()
     input_tokens: int = 0
     output_tokens: int = 0
+    provider_content: tuple[JsonDict, ...] = ()  # opaque blocks from the model provider, replayed as they came
 
     def with_result(self, result: ToolResult) -> Turn:
-        return Turn(self.text, self.tool_calls, (*self.tool_results, result), self.input_tokens, self.output_tokens)
+        return replace(self, tool_results=(*self.tool_results, result))
 
     def remaining_calls(self) -> tuple[ToolCall, ...]:
         done = {r.call_id for r in self.tool_results}
@@ -126,6 +127,7 @@ class Turn:
             "tool_results": [r.to_dict() for r in self.tool_results],
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
+            "provider_content": [dict(b) for b in self.provider_content],
         }
 
     @staticmethod
@@ -136,6 +138,7 @@ class Turn:
             tool_results=tuple(ToolResult.from_dict(r) for r in data.get("tool_results", ())),
             input_tokens=int(data.get("input_tokens", 0)),
             output_tokens=int(data.get("output_tokens", 0)),
+            provider_content=tuple(dict(b) for b in data.get("provider_content", ())),
         )
 
 
@@ -150,6 +153,7 @@ class Step:
     output_tokens: int
     duration_ms: int
     at: str
+    provider_content: tuple[JsonDict, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -326,6 +330,7 @@ class Run:
                 output_tokens=turn.output_tokens,
                 duration_ms=duration_ms,
                 at=at,
+                provider_content=turn.provider_content,
             )
         )
         return self.steps[-1]
@@ -422,6 +427,7 @@ class Run:
                         output_tokens=event.output_tokens,
                         duration_ms=event.duration_ms,
                         at=event.at,
+                        provider_content=tuple(event.provider_content),
                     )
                 )
                 self.budget = self.budget.spend(event.input_tokens + event.output_tokens)

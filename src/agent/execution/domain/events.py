@@ -41,6 +41,7 @@ class StepCompleted:
     output_tokens: int
     duration_ms: int
     at: str
+    provider_content: tuple[JsonDict, ...] = ()  # the provider's own blocks, replayed verbatim; opaque here
 
 
 @dataclass(frozen=True)

@@ -60,7 +60,14 @@ def run_agent_loop(run: Run, deps: LoopDeps) -> Run:
             except ModelError as error:
                 run.fail(StopReason.FATAL_ERROR, f"model: {error}", at=now)
                 continue
-            turn = Turn(response.text, response.tool_calls, (), response.input_tokens, response.output_tokens)
+            turn = Turn(
+                response.text,
+                response.tool_calls,
+                (),
+                response.input_tokens,
+                response.output_tokens,
+                tuple(dict(b) for b in response.provider_content),
+            )
 
         if turn.tool_calls:
             turn, waiting = _run_tools(run, turn, deps)
@@ -137,6 +144,7 @@ def _request(run: Run, deps: LoopDeps) -> ModelRequest:
         messages=build_messages(run),
         tools=deps.tools.specs(run.tools),
         max_output_tokens=deps.settings.max_output_tokens,
+        history_edited=run.compacted_upto >= 0,
     )
 
 

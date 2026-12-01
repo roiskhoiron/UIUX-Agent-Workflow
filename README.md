@@ -1,52 +1,72 @@
 # UIUX-Agent-Workflow
 
-Tim agen AI coding (Claude Code, Codex, Gemini CLI, Cursor, OpenCode) untuk mengerjakan **tiket desain UI/UX**: dari cek tiket, riset secukupnya, mockup di platform desain, sampai **prototipe interaktif** (HTML, CSS, vanilla JS) yang tersimpan di git, dengan halaman handover untuk developer. Alurnya dari **Todo sampai Ready To Review**. Mockup hanya bahan masuk; kesesuaian visual tetap diputuskan manusia.
+Workflow tiket desain UI/UX beserta **runtime agentic miliknya sendiri**. Tiket desain dikerjakan dari cek tiket, riset secukupnya, mockup, sampai **prototipe interaktif** (HTML, CSS, vanilla JS) yang tersimpan di git, dengan halaman handover untuk developer. Alurnya dari **Todo sampai Ready To Review**. Mockup hanya bahan masuk; kesesuaian visual tetap diputuskan manusia.
 
-Kerangkanya sama dengan [workflow Mobile](https://github.com/roiskhoiron/mobiledev-agent-workflow): empat skill flow, papan kanban, mode Diawasi dan Otonom, pagar keamanan (`guard.sh`), platform tiket dan platform dokumentasi dari memory project. Yang berbeda: hasilnya prototipe, bukan kode aplikasi.
+Repo ini berisi dua hal:
 
-Status: **v1, kerangka lengkap**, siap uji coba di tiket nyata. Nama 38 skill khas UI/UX masih usulan dan bisa berubah setelah uji coba.
+| Bagian | Isi | Peran |
+| --- | --- | --- |
+| **Spesifikasi** | `skills/` (5 skill flow + 38 skill khas UI/UX), `agents/` (13 peran), `skills/_shared/` (aturan) | Sumber kebenaran. Tidak bergantung pada alat apa pun |
+| **Runtime** | `src/agent/` (perintah `agent`) dan `agent.toml` | Menjalankan spesifikasi itu sendiri: loop agen, alat, izin, gate, dan state dimiliki repo ini |
+
+**Pernyataan dependensi: model bisa diganti, harness dimiliki sendiri.** Runtime tidak bergantung pada Claude Code, coding agent lain, atau framework agen. Model dijangkau hanya lewat satu port (`ModelPort`); mengganti penyedia berarti mengubah `model.provider` di `agent.toml` dan menulis satu adapter. Inti runtime tidak punya dependensi di luar pustaka standar Python; SDK penyedia model adalah tambahan opsional dan hanya diimpor di satu modul.
+
+Status: **agentic-1.0**. Runtime lolos tes dan eval dengan model tiruan; **belum pernah dijalankan terhadap model sungguhan**. Batasnya ditulis jujur di [docs/known-gaps.md](docs/known-gaps.md). Nama 38 skill khas UI/UX masih usulan.
 
 ## Daftar isi
 1. [Mulai cepat](#mulai-cepat) dan [istilah penting](#istilah-penting) (di halaman ini)
-2. [Alur kerja](docs/alur-kerja.md): `/validate-tiket`, `/develop-tiket`, `/rilis-tiket`, `/branch-manager`, `/audit-issue`, ukuran tiket, dan 38 skill khas
-3. [Repo prototipe](docs/repo-prototipe.md): bentuk prototipe, token, GitHub Pages, alat `tools/`
-4. [Tim agen](docs/tim-agen.md): peran, nama, model
-5. [Pagar keamanan](docs/pagar-keamanan.md): yang diblokir guard, kapan agen berhenti dan bertanya
-6. [Alat](docs/alat.md): skrip `bin/`, konektor, pembersihan berkala
-7. [Pasang](docs/pasang.md)
-8. [Masalah umum](docs/masalah-umum.md)
-9. [Rancangan dan keputusan](docs/design-summary.md): yang diputuskan, yang masih terbuka
-10. Runtime agentic (dalam pengerjaan di branch `develop`): [rencana migrasi](docs/agentic-migration-plan.md), [glosarium](docs/glossary.md), [peta konteks](docs/context-map.md)
+2. [Runtime](docs/runtime.md): arsitektur, cara menjalankan, model izin, alur gate, cara menambah peran, alat, atau adapter
+3. [Yang belum dikerjakan](docs/known-gaps.md)
+4. [Alur kerja](docs/alur-kerja.md): `/validate-tiket`, `/develop-tiket`, `/rilis-tiket`, `/branch-manager`, `/audit-issue`, ukuran tiket, dan 38 skill khas
+5. [Repo prototipe](docs/repo-prototipe.md): bentuk prototipe, token, GitHub Pages, alat `tools/`
+6. [Tim agen](docs/tim-agen.md): peran, nama, model
+7. [Glosarium](docs/glossary.md) dan [peta konteks](docs/context-map.md): bahasa bersama antara spesifikasi dan kode
+8. [Alat](docs/alat.md): skrip `bin/`, konektor, pembersihan berkala
+9. [Rancangan dan keputusan](docs/design-summary.md) dan [rencana migrasi agentic](docs/agentic-migration-plan.md)
+10. Adapter coding agent (opsional): [pasang](docs/pasang.md), [pagar keamanan](docs/pagar-keamanan.md), [masalah umum](docs/masalah-umum.md)
 
 ## Mulai cepat
 
 ```bash
 git clone https://github.com/roiskhoiron/UIUX-Agent-Workflow ~/UIUX-Agent-Workflow
-bash ~/UIUX-Agent-Workflow/install.sh --scope project --project ~/work/<repo-prototipe>
-bash ~/UIUX-Agent-Workflow/tests/run.sh     # harus "ALL PASS"
+cd ~/UIUX-Agent-Workflow
+pip install -e ".[anthropic]"        # Python 3.11+
+agent validate-config                 # spesifikasi dan agent.toml termuat tanpa masalah
+agent eval                            # eval per peran dengan model tiruan
 ```
 
-Lalu ketik perintah ini di coding agent-mu (di Claude Code: `/nama-perintah`), dari folder repo prototipe:
+Siapkan workspace (repo prototipe) dan satu tiket sebagai berkas:
 
-| Perintah | Gunanya di UI/UX |
+```bash
+bash bin/init-design-repo.sh ~/work/desain && cd ~/work/desain && mkdir -p tickets
+printf -- '---\njudul: Layar masuk\nstatus: In Progress\nukuran: kecil\n---\n\nIsi tiket dan acceptance criteria.\n' > tickets/UX-1.md
+```
+
+Lalu jalankan:
+
+| Perintah | Gunanya |
 | --- | --- |
-| `/validate-tiket KODE... [--solo\|--tim]` | Cek tiket desain layak dikerjakan: kebutuhan jelas, mockup atau rujukan tersedia, token dan komponen mencukupi. Hasil: laporan validasi + komentar tiket |
-| `/develop-tiket KODE... [--solo\|--tim] [--batch]` | Ubah mockup menjadi prototipe: token, komponen, layar, state tiap case, interaksi, evaluasi, halaman dokumentasi, PR. Tiket ke Ready To Review |
-| `/rilis-tiket KODE...` | Tindak lanjut feedback: kembalikan ke Todo, revisi kecil, uji kegunaan; setelah merge oleh manusia, pastikan token terbangun dan situs terbit |
-| `/branch-manager --rilis KODE` | Rilis token dan komponen per versi: selisih token, catatan rilis, tag |
-| `/audit-issue "teks" [--solo\|--tim] [lampiran...]` | Bandingkan aplikasi yang berjalan dengan prototipe dan mockup, **hanya-baca**. Hasil: laporan + saran tiket |
+| `agent --provider fake run UX-1` | Menelusuri seluruh flow tanpa model, untuk melihat langkah dan gate-nya |
+| `agent run UX-1 --flow validate-tiket` | Cek tiket desain layak dikerjakan (**dry-run**: tidak menulis apa pun) |
+| `agent run UX-1 --flow develop-tiket --execute` | Ubah tiket menjadi prototipe; sungguh menulis berkas dan menjalankan alat |
+| `agent run UX-1 UX-2 --epic batch-masuk` | Beberapa tiket sebagai satu batch |
+| `agent status` | Keadaan tiap tiket dan gate yang menunggu |
+| `agent approve <run> --by "Nama" --note "..."` lalu `agent resume <run>` | Manusia memutuskan gate, lalu alur dilanjutkan |
+| `agent logs <run>` | Satu baris JSON per langkah: peran, alat, durasi, token, perkiraan biaya |
 
-```text
-/validate-tiket UX-12
-/develop-tiket UX-12 UX-15 --tim
-/rilis-tiket UX-12
-/branch-manager --rilis UX-40
-/audit-issue "tombol simpan di layar profil beda dengan desain" --solo
+Kredensial model dibaca dari variabel lingkungan (`ANTHROPIC_API_KEY`) dan tidak pernah ditulis ke log. **Dry-run adalah bawaan** untuk semua yang menulis; `--execute` mematikannya.
+
+Agen berhenti dan menunggu manusia di **gate**: memilih arah konsep (tiket besar), menulis token atau komponen bersama, menerbitkan ke situs publik, pertanyaan yang tidak bisa dijawab peran, dan kegagalan berulang. Persetujuan visual, merge, dan Done tidak pernah dikerjakan runtime.
+
+### Memakai spesifikasi di dalam coding agent (opsional)
+
+Spesifikasi yang sama bisa dipakai sebagai skill di Claude Code, Codex, Gemini CLI, Cursor, atau OpenCode lewat adapter di `adapters/claude-code/`. Di sana flow dipanggil sebagai perintah (`/validate-tiket UX-12`, `/develop-tiket UX-12 --tim`, `/audit-issue "teks"`). Runtime tidak membutuhkan adapter ini.
+
+```bash
+bash ~/UIUX-Agent-Workflow/adapters/claude-code/install.sh --scope project --project ~/work/<repo-prototipe>
 ```
 
-Perintah pertama di sebuah project akan **bertanya dulu** (sekali, lalu disimpan di memory project): platform tiket, platform dokumentasi, platform desain (default FigCraft), platform target dan ukuran frame, repo prototipe, dan siapa Lead UI/UX.
-
-> **Nama perintah sama dengan workflow Mobile.** Bila workflow Mobile terpasang *global* di komputer yang sama, pasang workflow ini **per project** di repo prototipe (seperti contoh di atas) dan pasang Mobile per project di repo aplikasi. `install.sh` berhenti bila akan menimpa skill bernama sama milik pihak lain. Rincian: [Pasang](docs/pasang.md#bersama-workflow-mobile).
+> **Nama perintah sama dengan workflow Mobile.** Bila workflow Mobile terpasang *global* di komputer yang sama, pasang adapter ini **per project** di repo prototipe. `install.sh` berhenti bila akan menimpa skill bernama sama milik pihak lain. Rincian: [Pasang](docs/pasang.md#bersama-workflow-mobile).
 
 ## Input, proses, dan output
 
@@ -69,7 +89,10 @@ Perintah pertama di sebuah project akan **bertanya dulu** (sekali, lalu disimpan
 | **Tingkat bukti** | Kuat, Sedang, Lemah, atau Hipotesis. Rujukan tidak sama dengan bukti tentang pengguna aplikasi ini |
 | **Lead UI/UX** | Manusia yang memilih arah konsep dan menyetujui visual |
 | **SPV** | Agen "mandor": membaca tiket, membagi tugas, menjaga gerbang, memutuskan siap review |
-| **Guard** | Hook yang memblokir perintah berbahaya sebelum dijalankan |
+| **Gate** | Titik berhenti yang menunggu keputusan manusia (`agent approve` / `agent reject`) |
+| **Run** | Satu peran mengerjakan satu skill untuk satu tiket: satu putaran loop agen sampai berhenti |
+| **Handoff** | Hasil satu langkah yang diserahkan ke peran berikutnya (bukan "halaman handover" untuk developer) |
+| **Guard** | Hook adapter coding agent yang memblokir perintah berbahaya; di runtime perannya dipegang kebijakan izin |
 | **Pratinjau** | Salinan situs dari branch PR di `preview/<KODE>/`, untuk dicoba sebelum merge |
 | **KODE** | Kode tiket sesuai platform, mis. `UX-12` (Jira), `GH-42`, `GL-42` |
 
@@ -77,16 +100,19 @@ Perintah pertama di sebuah project akan **bertanya dulu** (sekali, lalu disimpan
 
 | Folder | Isi |
 | --- | --- |
-| `skills/<perintah>/SKILL.md` | Lima skill flow dan 38 skill khas UI/UX |
+| `skills/<nama>/SKILL.md` | Lima skill flow dan 38 skill khas UI/UX |
 | `skills/_shared/` | Aturan bersama: `rules.md`, `design.md` (bentuk prototipe, token, penerbitan), `kaidah.md`, `skillset.md`, `report-format.md` |
-| `agents/` | 13 peran agen (model, tugas, larangan) |
+| `agents/` | 13 peran agen (tugas, larangan) |
+| `agent.toml` | Konfigurasi runtime: model, anggaran, peran tiap langkah bersama, gate, kebijakan izin |
+| `src/agent/` | Runtime, Domain-Driven Design: `workflow`, `execution`, `governance`, `integration`, `interfaces/cli`, `shared` |
+| `tests/runtime/` | Tes pytest: domain (murni), application, infrastructure, interfaces |
+| `evals/` | Fixture dan penjelasan eval per peran |
+| `templates/design-repo/` | Kerangka repo prototipe (workspace runtime): token, `prototypes/shared/`, alat `tools/`, situs dokumentasi, GitHub Actions, delapan berkas kaidah |
 | `bin/` | Skrip workflow (tabel di [docs/alat.md](docs/alat.md)) |
-| `hooks/guard.sh` | Pagar keamanan |
-| `templates/design-repo/` | Kerangka repo prototipe: token, `prototypes/shared/`, alat `tools/`, situs dokumentasi, workflow GitHub Actions, delapan berkas kaidah, tiket contoh |
-| `templates/` | Instruksi agen dan jembatan guard OpenCode |
-| `tests/` | Tes skrip, guard, pemasang, dan kerangka: `bash tests/run.sh` |
+| `adapters/claude-code/` | Adapter opsional untuk coding agent: `install.sh`, `hooks/guard.sh`, templat instruksi |
+| `tests/*.sh` | Tes spesifikasi, adapter, dan kerangka: `bash tests/run.sh` |
 | `docs/` | Panduan lengkap |
 
 ## Merawat dokumen ini
 
-README + folder `docs/` adalah pintu masuk untuk pemula. **Setiap perubahan workflow atau alat wajib memperbarui README atau halaman `docs/` yang sesuai di commit yang sama.** `tests/readme_test.sh` gagal bila ada perintah, skill, skrip `bin/`, atau alat `tools/` yang belum disebut di README maupun `docs/*.md`.
+README + folder `docs/` adalah pintu masuk untuk pemula. **Setiap perubahan workflow, runtime, atau alat wajib memperbarui README atau halaman `docs/` yang sesuai di commit yang sama.** Pemeriksaan sebelum commit: `ruff check . && mypy && lint-imports && pytest && agent validate-config && agent eval`, dan `bash tests/run.sh` bila spesifikasi atau adapter berubah. `tests/readme_test.sh` gagal bila ada perintah, skill, skrip `bin/`, atau alat `tools/` yang belum disebut di README maupun `docs/*.md`.

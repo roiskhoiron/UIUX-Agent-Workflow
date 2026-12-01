@@ -232,3 +232,18 @@ def test_unknown_flow_and_validate_config():
     assert any("peran 'validator' yang tidak ada" in p for p in problems)
     assert any("skill 'open-pr' tidak ada" in p for p in problems)
     assert any("tidak ada skill flow" in p for p in ValidateConfig(Source(Catalog({}, {}, {}))).execute()[1])
+
+
+def test_run_ids_are_never_reused_across_processes():
+    taken = {"UX-1-open-pr-20260101000001-1", "UX-1-open-pr-20260101000002-1"}
+
+    class Frozen:
+        def now(self):
+            return "2026-01-01T00:00:01+00:00"
+
+        def monotonic_ms(self):
+            return 0
+
+    ids = SequentialRunIds(Frozen(), lambda run_id: run_id in taken)
+    assert ids.next("UX-1", "open-pr") == "UX-1-open-pr-20260101000001-2"
+    assert ids.next("UX-1", "open-pr") == "UX-1-open-pr-20260101000001-3"

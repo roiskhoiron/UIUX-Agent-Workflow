@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable
 from dataclasses import replace
 from itertools import count
 
@@ -25,7 +25,7 @@ class ExecutionDispatcher:
     def __init__(
         self,
         execution: ExecutionService,
-        tools_for: Callable[[str], Sequence[str]],
+        tools_for: Callable[[str], Iterable[str]],
         *,
         max_steps: int,
         token_budget: int,
@@ -85,11 +85,14 @@ def _result(outcome: RunOutcome) -> DispatchResult:
 
 
 class SequentialRunIds:
-    """Run ids that sort by creation: <KODE>-<skill>-<timestamp>-<n>."""
+    """Run ids that sort by creation: <KODE>-<skill>-<timestamp>-<n>. Never reuses an id that already has a log."""
 
-    def __init__(self, clock: Clock) -> None:
-        self._clock, self._counter = clock, count(1)
+    def __init__(self, clock: Clock, exists: Callable[[str], bool] = lambda _run_id: False) -> None:
+        self._clock, self._exists, self._counter = clock, exists, count(1)
 
     def next(self, ticket_id: str, skill: str) -> str:
         stamp = "".join(ch for ch in self._clock.now() if ch.isdigit())[:14]
-        return f"{ticket_id}-{skill}-{stamp}-{next(self._counter)}"
+        while True:
+            run_id = f"{ticket_id}-{skill}-{stamp}-{next(self._counter)}"
+            if not self._exists(run_id):
+                return run_id

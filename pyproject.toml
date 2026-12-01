@@ -35,6 +35,9 @@ extend-exclude = ["templates", "adapters"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/runtime/**" = ["E501"]  # test tables read better on one line
+
 [tool.mypy]
 python_version = "3.11"
 files = ["src"]

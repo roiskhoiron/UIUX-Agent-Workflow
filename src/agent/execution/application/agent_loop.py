@@ -98,7 +98,7 @@ def _run_tools(run: Run, turn: Turn, deps: LoopDeps) -> tuple[Turn, tuple[ToolCa
             result = _denied(call, f"DITOLAK kebijakan izin: {verdict.reason}")
         elif decided is False:
             note = run.decision_notes.get(call.id, "")
-            result = _denied(call, "DITOLAK manusia" + (f": {note}" if note else ""))
+            result = _denied(call, "DITOLAK manusia" + (f": {note}" if note else ""), by_human=True)
         else:
             try:
                 result = deps.tools.execute(call, context)
@@ -148,8 +148,8 @@ def _request(run: Run, deps: LoopDeps) -> ModelRequest:
     )
 
 
-def _denied(call: ToolCall, message: str) -> ToolResult:
-    return ToolResult(call.id, message, is_error=True, denied=True)
+def _denied(call: ToolCall, message: str, *, by_human: bool = False) -> ToolResult:
+    return ToolResult(call.id, message, is_error=True, denied=True, by_human=by_human)
 
 
 def _gate_id(run: Run) -> str:

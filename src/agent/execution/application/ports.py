@@ -6,7 +6,7 @@ Adapters import from here, never from the execution domain.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
 from agent.execution.domain.events import RunEvent
@@ -137,4 +137,3 @@ class LoopSettings:
     compact_keep_steps: int = 4  # tool results of the newest steps are always kept
     max_policy_denials: int = 3
     max_invalid_outputs: int = 2
-    extra: Mapping[str, Any] = field(default_factory=dict)

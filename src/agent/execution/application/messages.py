@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from agent.execution.application.ports import Message, ToolResult
 from agent.execution.domain.model import Run
 from agent.shared.untrusted import wrap_untrusted
@@ -32,12 +34,10 @@ def estimate_tokens(run: Run) -> int:
 
 def _for_model(result: ToolResult, compacted: bool) -> ToolResult:
     if compacted:
-        return ToolResult(result.call_id, DROPPED, result.is_error, result.denied, True)
+        return replace(result, content=DROPPED, truncated=True)
     if result.denied:
         return result  # written by the runtime itself, not by a tool
-    return ToolResult(
-        result.call_id, wrap_untrusted("alat", result.content), result.is_error, result.denied, result.truncated
-    )
+    return replace(result, content=wrap_untrusted("alat", result.content))
 
 
 def _human_decisions(run: Run) -> str:

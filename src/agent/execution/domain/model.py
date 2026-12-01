@@ -56,6 +56,7 @@ class ToolResult:
     is_error: bool = False
     denied: bool = False
     truncated: bool = False
+    by_human: bool = False  # refused by a person at a gate, not by the permission policy
 
     def to_dict(self) -> JsonDict:
         return {
@@ -64,6 +65,7 @@ class ToolResult:
             "is_error": self.is_error,
             "denied": self.denied,
             "truncated": self.truncated,
+            "by_human": self.by_human,
         }
 
     @staticmethod
@@ -74,6 +76,7 @@ class ToolResult:
             is_error=bool(data.get("is_error", False)),
             denied=bool(data.get("denied", False)),
             truncated=bool(data.get("truncated", False)),
+            by_human=bool(data.get("by_human", False)),
         )
 
 
@@ -432,7 +435,7 @@ class Run:
                 )
                 self.budget = self.budget.spend(event.input_tokens + event.output_tokens)
                 self.turn = None
-                self.denials = sum(1 for s in self.steps for r in s.tool_results if r.denied)
+                self.denials = sum(1 for s in self.steps for r in s.tool_results if r.denied and not r.by_human)
             case GateRequested():
                 self.pending_gate = PendingGate(event.gate_id, event.kind, event.reason, event.call_id, event.at)
                 self.turn = Turn.from_dict(event.turn) if event.turn is not None else None

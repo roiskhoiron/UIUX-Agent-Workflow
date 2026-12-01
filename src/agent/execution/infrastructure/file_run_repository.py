@@ -27,6 +27,7 @@ class FileRunRepository:
         path = self.path(run_id)
         path.parent.mkdir(parents=True, exist_ok=True)
         lines = "".join(self._redact(json.dumps(_dump(e), ensure_ascii=False)) + "\n" for e in events)
+        _drop_torn_tail(path)
         with path.open("a", encoding="utf-8") as handle:
             handle.write(lines)
             handle.flush()
@@ -56,6 +57,17 @@ class FileRunRepository:
         if not self._dir.is_dir():
             return []
         return sorted(p.name for p in self._dir.iterdir() if (p / "events.jsonl").is_file())
+
+
+def _drop_torn_tail(path: Path) -> None:
+    """A crash can leave half a line at the end. load() ignores it; appending after it would glue the next
+    event onto it and corrupt the log, so the half line is cut off first."""
+    if not path.is_file():
+        return
+    data = path.read_bytes()
+    if data and not data.endswith(b"\n"):
+        with path.open("r+b") as handle:
+            handle.truncate(data.rfind(b"\n") + 1)
 
 
 def _dump(event: RunEvent) -> dict[str, Any]:

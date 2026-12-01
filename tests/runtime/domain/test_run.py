@@ -167,6 +167,12 @@ def test_denials_are_counted_from_recorded_results():
     call = ToolCall("c1", "write_file", {})
     run.add_step(Turn("x", (call,), (ToolResult("c1", "ditolak", is_error=True, denied=True),)), at=AT)
     assert run.denials == 1
+    other = ToolCall("c2", "write_file", {})
+    run.add_step(
+        Turn("y", (other,), (ToolResult("c2", "ditolak manusia", is_error=True, denied=True, by_human=True),)), at=AT
+    )
+    assert run.denials == 1  # a person saying no at a gate is not a policy violation
+    assert ToolResult.from_dict(run.steps[1].tool_results[0].to_dict()).by_human
 
 
 def test_compaction_must_move_forward():

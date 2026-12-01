@@ -203,3 +203,15 @@ def test_starting_the_same_run_twice_is_refused():
         raise AssertionError("harus ditolak")
     except Exception as error:  # noqa: BLE001
         assert "sudah ada" in str(error)
+
+
+def test_human_rejections_do_not_stop_the_run_as_policy_denied():
+    script = [call("write_file", id=f"c{i}", path="tokens/a.json", content="{}") for i in range(3)] + [handoff()]
+    svc, _, tools, model = service(script, policy=approval_policy(), settings=LoopSettings(max_policy_denials=2))
+    out = svc.start(cmd())
+    for _ in range(3):
+        svc.decide_gate("run-1", out.pending_gate.gate_id, approved=False, by="lead", note="pakai token lama")
+        out = svc.resume("run-1")
+    assert out.stop_reason == "completed" and tools.executed == []
+    refused = model.requests[1].messages[2].tool_results[0]
+    assert refused.by_human and refused.content == "DITOLAK manusia: pakai token lama"  # sent as is, not as tool data

@@ -22,7 +22,13 @@ def load_policy(config: Mapping[str, Any], *, spec_alias: str) -> tuple[Permissi
             continue
         approval.append(ApprovalRule(rule["pattern"], rule["gate"]))
     roles = {}
+    for key in section:
+        if key not in ("default_tools", "ticket_statuses", "approval", "roles"):
+            problems.append(f"agent.toml: [policy] kunci tidak dikenal: {key}")
     for role, cfg in section.get("roles", {}).items():
+        for key in cfg:
+            if key not in ("tools", "write", "commands", "write_requires_approval"):
+                problems.append(f"agent.toml: [policy.roles.{role}] kunci tidak dikenal: {key}")
         tools = default_tools | set(cfg.get("tools", []))
         for unknown in sorted(tools - KNOWN_TOOLS):
             problems.append(f"agent.toml: [policy.roles.{role}] alat tidak dikenal: {unknown}")

@@ -8,6 +8,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from agent.execution.application.ports import ModelError
 from agent.integration.application.settings import ConfigError
 from agent.interfaces.cli import evals as eval_harness
 from agent.interfaces.cli.composition import App, build, find_config, validate
@@ -30,6 +31,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return USAGE
     except DomainError as error:
         print(f"Ditolak: {error}", file=sys.stderr)
+        return USAGE
+    except ModelError as error:  # raised while wiring the provider, before any run exists
+        print(f"Model tidak bisa dipakai: {error}", file=sys.stderr)
         return USAGE
 
 

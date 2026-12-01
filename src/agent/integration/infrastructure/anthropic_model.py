@@ -47,6 +47,13 @@ class AnthropicModelAdapter:
             raise ModelError(f"dibatasi laju (429) setelah percobaan ulang: {error.message}") from error
         except anthropic.APIStatusError as error:  # 4xx are not retried: the request itself is wrong
             raise ModelError(f"API menolak ({error.status_code}): {error.message}") from error
+        except anthropic.AnthropicError as error:  # anything else the SDK reports, e.g. an unreadable response
+            raise ModelError(f"SDK melaporkan galat: {error}") from error
+        except TypeError as error:
+            if "authentication" not in str(error):
+                raise
+            name = self._settings.api_key_env
+            raise ModelError(f"kredensial model tidak ditemukan: isi variabel lingkungan {name}") from error
         return parse_response(response.to_dict())
 
     def _create(self, params: dict[str, Any]) -> Any:

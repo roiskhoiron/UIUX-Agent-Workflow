@@ -17,6 +17,9 @@ from agent.integration.application.settings import (
 )
 from agent.integration.infrastructure.providers import provider_exists
 
+SECTIONS = (
+    "runtime", "model", "network", "secrets", "specs", "ticket_platform", "docs_platform", "project", "flows", "policy",
+)  # fmt: skip
 EFFORTS = ("", "low", "medium", "high", "xhigh", "max")
 
 
@@ -27,7 +30,7 @@ def load_settings(path: Path) -> Settings:
         raise ConfigError([f"berkas konfigurasi tidak ada: {path}"]) from None
     except tomllib.TOMLDecodeError as error:
         raise ConfigError([f"{path.name}: TOML tidak sah ({error})"]) from None
-    problems: list[str] = []
+    problems: list[str] = [f"[{key}]: bagian tidak dikenal" for key in raw if key not in SECTIONS]
     runtime = _section(RuntimeSettings, raw.get("runtime", {}), "runtime", problems)
     model = _section(ModelSettings, _flat(raw.get("model", {})), "model", problems)
     network = raw.get("network", {})

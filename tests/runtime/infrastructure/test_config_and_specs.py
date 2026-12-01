@@ -154,6 +154,10 @@ def test_minimal_specs_load_and_problems_are_reported_not_raised(tmp_path):
     ):
         assert expected in problems
     assert "butuh 'lead'" in "\n".join(SpecLoader(tmp_path, {}).load().problems)
+    typo = {"flows": {"develop-tiket": {"lead": "spv", "step_role": {"open-pr": "spv"}}}}
+    assert "[flows.develop-tiket] kunci tidak dikenal: step_role" in "\n".join(
+        SpecLoader(tmp_path, typo).load().problems
+    )
 
 
 def test_broken_spec_files_are_reported(tmp_path):
@@ -181,6 +185,11 @@ def test_settings_problems_are_all_reported_at_once(tmp_path):
                      "model.model kosong", "harus https", "tidak ada di network.allowed_hosts", "effort 'super'", "model.fallbacks",
                      "timeout_seconds: tipe nilai salah", "hanya punya adapter 'local'", "harus path relatif"):  # fmt: skip
         assert expected in text
+    path.write_text(
+        (REPO / "agent.toml").read_text(encoding="utf-8") + "\n[flow.salah-ketik]\nlead = 1\n", encoding="utf-8"
+    )
+    with pytest.raises(ConfigError, match="\\[flow\\]: bagian tidak dikenal"):
+        load_settings(path)
     with pytest.raises(ConfigError, match="tidak ada"):
         load_settings(tmp_path / "tidak-ada.toml")
     path.write_text("ini bukan [toml", encoding="utf-8")
@@ -196,6 +205,11 @@ def test_policy_problems_are_reported():
     for expected in ("butuh pattern dan gate", "alat tidak dikenal: terbang", "tidak punya alat run_command", "tidak punya alat write_file",
                      "harus relatif", "tidak boleh memuat Done"):  # fmt: skip
         assert expected in text
+    typo = {"policy": {"default_tool": [], "roles": {"x": {"comands": ["git status"]}}}}
+    text = "\n".join(load_policy(typo, spec_alias="~/x")[1])
+    assert (
+        "[policy] kunci tidak dikenal: default_tool" in text and "[policy.roles.x] kunci tidak dikenal: comands" in text
+    )
 
 
 def test_default_model_settings_follow_the_config(settings):

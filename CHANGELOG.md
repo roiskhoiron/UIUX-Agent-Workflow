@@ -27,6 +27,21 @@ and can be swapped. The existing specs (skills, roles, flows) are unchanged and 
 - `install.sh`, `hooks/guard.sh`, the instruction templates, and the launchd job moved to `adapters/claude-code/`.
   They are optional and only needed to run the workflow inside an external coding agent.
 
+### Hardened before release (found by a second audit, each with a regression test)
+- `.git`, `.agent`, and `.env*` are protected at any depth, and in the spec repository too (they were readable
+  through the spec alias).
+- Command arguments of the form `--option=/absolute` or `--option=../x` are refused.
+- A run log with a half-written last line is repaired before the next event is appended (it used to corrupt).
+- Handoff files mirror the ticket after a flow is run again (stale files used to stay).
+- Secrets are masked in the epic state and handoff files, not only in run logs.
+- An unknown ticket size from a role is a failed attempt, not a crash that left the ticket half-updated.
+- A flow keeps its mode: dry-run and `--execute` cannot be mixed within one flow.
+- A human's refusal at a gate no longer counts towards `policy_denied`.
+- A second gate in the same run replaces the first on the ticket.
+- Missing credentials and other SDK errors become a model error instead of a traceback.
+- Epic ids are validated, so two ids can no longer share one state file; a ticket cannot be listed twice in a batch.
+- Unknown sections and keys in `agent.toml` are reported instead of ignored.
+
 ### Not included
 - Live-model evals, model routing, vector retrieval, parallel agents, real ticket platform adapters, git and PR
   automation. See `docs/known-gaps.md`.

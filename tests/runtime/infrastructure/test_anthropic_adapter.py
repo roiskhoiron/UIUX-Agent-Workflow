@@ -194,3 +194,32 @@ def test_transient_errors_are_retried_by_the_sdk_but_client_errors_are_not(serve
     with pytest.raises(ModelError):
         AnthropicModelAdapter(settings(server, max_retries=2)).complete(request())
     assert len(Stub.seen) == 1
+
+
+def test_missing_credentials_and_other_sdk_errors_are_model_errors(server, monkeypatch, tmp_path):
+    for name in ("UJI_KUNCI", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))  # no stored profile either
+    with pytest.raises(ModelError, match="kredensial model tidak ditemukan: isi variabel lingkungan UJI_KUNCI"):
+        AnthropicModelAdapter(settings(server)).complete(request())
+    assert Stub.seen == []  # nothing was sent
+
+    import anthropic
+
+    class Broken:
+        class messages:  # noqa: N801
+            @staticmethod
+            def create(**_):
+                raise anthropic.AnthropicError("jawaban tidak terbaca")
+
+    with pytest.raises(ModelError, match="SDK melaporkan galat: jawaban tidak terbaca"):
+        AnthropicModelAdapter(settings(server), client=Broken()).complete(request())
+
+    class Bug:
+        class messages:  # noqa: N801
+            @staticmethod
+            def create(**_):
+                raise TypeError("bug di kode kita")
+
+    with pytest.raises(TypeError, match="bug di kode kita"):  # an unrelated TypeError is not swallowed
+        AnthropicModelAdapter(settings(server), client=Bug()).complete(request())

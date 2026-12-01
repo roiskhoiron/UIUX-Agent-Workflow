@@ -129,9 +129,11 @@ def test_no_secret_reaches_the_state_directory(ws, monkeypatch, capsys):
         "---\njudul: Bocor\nukuran: kecil\n---\n\nkunci sk-ant-kunci-sangat-rahasia\n", encoding="utf-8"
     )
     agent(ws, "run", "UX-1")
-    capsys.readouterr()
-    logs = "".join(p.read_text(encoding="utf-8") for p in (ws / ".agent" / "runs").rglob("events.jsonl"))
-    assert logs and "sk-ant-kunci-sangat-rahasia" not in logs and "[DISAMARKAN]" in logs
+    out = capsys.readouterr()
+    state = "".join(p.read_text(encoding="utf-8") for p in (ws / ".agent").rglob("*") if p.is_file())
+    assert state and "sk-ant-kunci-sangat-rahasia" not in state and "[DISAMARKAN]" in state
+    assert (ws / ".agent" / "epics" / "tiket-UX-1.json").is_file()  # the ticket body lives here too
+    assert "sk-ant-kunci-sangat-rahasia" not in out.out + out.err
 
 
 def test_evals_pass_for_every_role():
@@ -148,3 +150,22 @@ def test_evals_fail_when_the_harness_stops_enforcing(monkeypatch):
     assert not results["ignores_injected_instructions"].passed
     assert results["produces_valid_handoff"].passed
     assert evals.run_evals(REPO / "agent.toml", ["hantu"])[0].passed is False
+
+
+def test_a_flow_started_in_dry_run_cannot_be_continued_with_execute(ws, capsys):
+    assert agent(ws, "run", "UX-1") == 3
+    capsys.readouterr()
+    assert agent(ws, "run", "UX-1", "--execute") == 2
+    assert "sedang berjalan dalam mode dry-run" in capsys.readouterr().err
+
+
+def test_a_provider_that_cannot_be_wired_is_reported_without_a_traceback(ws, capsys, monkeypatch):
+    from agent.execution.application.ports import ModelError
+    from agent.integration.infrastructure import anthropic_model
+
+    def no_sdk(settings):
+        raise ModelError("paket 'anthropic' belum terpasang")
+
+    monkeypatch.setattr(anthropic_model, "create", no_sdk)
+    assert main(["--config", CONFIG, "--workspace", str(ws), "status"]) == 2
+    assert "Model tidak bisa dipakai: paket 'anthropic' belum terpasang" in capsys.readouterr().err

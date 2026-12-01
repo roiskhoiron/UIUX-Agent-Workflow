@@ -36,6 +36,8 @@ Exit codes: `0` done, `1` failed, `2` configuration or usage problem, `3` waitin
 
 **Dry-run is the default.** In dry-run, tools that write (`write_file`, `run_command`, `ticket_update`) are not
 executed: they answer with what they would have done. Only the runtime's own state under `.agent/` is written.
+A flow keeps the mode it started in: a flow begun in dry-run cannot be continued with `--execute`. Finish it or let
+it fail, then run it again for real.
 
 ## Architecture
 

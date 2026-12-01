@@ -132,7 +132,7 @@ def build(
     dispatcher = ExecutionDispatcher(
         execution, policy.tools_for, max_steps=runtime.max_steps, token_budget=runtime.token_budget
     )
-    epics = FileEpicRepository(state / "epics")
+    epics = FileEpicRepository(state / "epics", redact=redactor.redact)
     run_ticket = RunTicket(
         catalog,
         epics,

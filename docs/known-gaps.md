@@ -46,6 +46,8 @@ What this version does not do, and why. Nothing here is hidden behind a passing 
 - **Prompt injection is contained, not prevented.** Untrusted text is marked as data and the policy blocks what an
   obeying model would try outside its scope. Inside its scope a misled model can still write wrong content.
 - **Redaction is by value.** A secret is masked only if its value is in a variable listed in `[secrets] env`.
+- **`search_text` runs the model's regular expression as is.** A pathological pattern can keep the process busy;
+  there is no time limit on a search.
 - **Dry-run is not a preview of real behaviour.** Write tools are skipped, so a role cannot see the result of its
   own writes during a dry-run.
 
@@ -56,6 +58,7 @@ What this version does not do, and why. Nothing here is hidden behind a passing 
 - A step interrupted between a tool's side effect and the event write is executed again on resume. `write_file` is
   idempotent; an allowed command with side effects may run twice.
 - One process per workspace is assumed. There is no lock on `.agent/`.
+- A ticket can be run on its own and inside a batch; the two keep separate progress. Use one or the other.
 - Token counts for the budget are the provider's usage numbers; the context-size estimate is four characters per
   token.
 

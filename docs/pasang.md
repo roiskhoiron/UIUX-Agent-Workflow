@@ -1,11 +1,13 @@
-# Pasang
+# Pasang (adapter coding agent, opsional)
+
+> Halaman ini untuk memakai workflow **di dalam coding agent** (Claude Code, Codex, Gemini CLI, Cursor, OpenCode). Runtime agentic milik repo ini (`agent run ...`) tidak membutuhkannya: lihat [Runtime](runtime.md).
 
 1. Prasyarat: `jq`, `python3`, `git`, Node 20+, `gh` atau `glab`, dan minimal satu coding agent (Claude Code, Codex CLI, Gemini CLI, Cursor, atau OpenCode). Untuk mode tim di Claude Code: `/config` → Teammate mode → `auto`.
 2. Konektor: platform desain (FigCraft MCP sebagai default; lihat [Alat](alat.md#konektor-dan-alat-luar)); Atlassian hanya bila ada project yang memakai Jira. GitHub Projects butuh scope `project`: `gh auth refresh -s project`.
 3. Pasang dan cek:
    ```bash
    git clone https://github.com/roiskhoiron/UIUX-Agent-Workflow ~/UIUX-Agent-Workflow
-   bash ~/UIUX-Agent-Workflow/install.sh && bash ~/UIUX-Agent-Workflow/tests/run.sh   # harus "ALL PASS"
+   bash ~/UIUX-Agent-Workflow/adapters/claude-code/install.sh && bash ~/UIUX-Agent-Workflow/tests/run.sh   # harus "ALL PASS"
    ```
    Tanpa argumen di terminal, installer bertanya **coding agent** mana dan **scope** apa. Ia membuat jangkar `~/.agent-workflow/uiux` (symlink ke repo ini, dirujuk semua skill dan agen), symlink skill, hook guard (file JSON yang diubah di-backup sekali ke `*.bak-uiux-workflow`), dan instruksi agen. Karena symlink, perubahan di repo langsung berlaku; pasang ulang hanya bila ada skill, agen, atau hook baru.
 4. Siapkan repo prototipe: [Repo prototipe](repo-prototipe.md#membuat-repo-prototipe).
@@ -13,10 +15,10 @@
 ## Pilih coding agent dan scope
 
 ```bash
-bash install.sh                                                   # menu interaktif
-bash install.sh --agent claude --scope project --project ~/work/<repo-prototipe>
-bash install.sh --agent codex,gemini --scope global
-bash install.sh --help
+bash adapters/claude-code/install.sh                                                   # menu interaktif
+bash adapters/claude-code/install.sh --agent claude --scope project --project ~/work/<repo-prototipe>
+bash adapters/claude-code/install.sh --agent codex,gemini --scope global
+bash adapters/claude-code/install.sh --help
 ```
 
 | Agen | Skill | Hook guard | Instruksi | Catatan |

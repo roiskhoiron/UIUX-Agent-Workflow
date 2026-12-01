@@ -2,7 +2,7 @@
 # hooks/guard.sh: pagar khas UI/UX (kode aplikasi, repo prototipe, gh-pages, Pages, merge) + pagar turunan Mobile.
 source "$(dirname "$0")/lib.sh"
 REPO="$(cd "$(dirname "$0")/.." && pwd -P)"
-G="$REPO/hooks/guard.sh"
+G="$REPO/adapters/claude-code/hooks/guard.sh"
 T=$(mktemp -d); T=$(cd "$T" && pwd -P); trap 'rm -rf "$T"' EXIT
 export AGENT_WORKFLOW_STATE="$T/st" HOME="$T/home"; mkdir -p "$T/st" "$T/home"
 gi() { git init -q -b main "$1" && git -C "$1" -c user.name=t -c user.email=t@t commit -q --allow-empty -m i; }

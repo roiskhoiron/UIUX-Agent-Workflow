@@ -32,7 +32,7 @@ for n in $names; do
 done
 
 # tiap rujukan ke agen, dokumen bersama, skill, dan skrip harus ada di repo
-files=$(ls "$REPO"/agents/*.md "$REPO"/skills/*/*.md "$REPO"/templates/agent-instructions.md)
+files=$(ls "$REPO"/agents/*.md "$REPO"/skills/*/*.md "$REPO"/adapters/claude-code/templates/agent-instructions.md)
 for r in $(cat $files | grep -oE 'agent-workflow/uiux/agents/[a-z-]+\.md' | sort -u); do
   assert_eq yes "$([ -f "$REPO/agents/${r##*/}" ] && echo yes || echo no)" "rujukan $r ada"
 done

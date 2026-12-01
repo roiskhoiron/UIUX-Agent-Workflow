@@ -5,8 +5,9 @@ source "$(dirname "$0")/lib.sh"
 REPO="$(cd "$(dirname "$0")/.." && pwd -P)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 is_link() { [ -L "$1" ] && echo yes || echo no; }
-guard_n() { jq --arg ev "$2" --arg c "\"$REPO/hooks/guard.sh\"" '[.hooks[$ev][]? | select(any(.hooks[]?; .command == $c))] | length' "$1"; }
-I=(bash "$REPO/install.sh" --no-launchd)
+guard_n() { jq --arg ev "$2" --arg c "\"$A/hooks/guard.sh\"" '[.hooks[$ev][]? | select(any(.hooks[]?; .command == $c))] | length' "$1"; }
+A="$REPO/adapters/claude-code"
+I=(bash "$A/install.sh" --no-launchd)
 
 # ---- global, claude: hook lain (termasuk guard workflow lain) tetap ----
 H="$T/home"; mkdir -p "$H/.claude"
@@ -22,11 +23,11 @@ assert_eq 43 "$(find "$H/.claude/skills" -maxdepth 1 -type l | wc -l | tr -d ' '
 assert_eq yes "$(is_link "$H/.claude/agents/prototyper.md")" "agen ter-link"
 assert_eq 1 "$(guard_n "$S" PreToolUse)" "guard hook sekali"
 assert_eq 1 "$(jq '[.hooks.PreToolUse[]|select(.hooks[0].command=="\"/lain/mobile/hooks/guard.sh\"")]|length' "$S")" "guard workflow lain tidak tertimpa"
-assert_eq 'Bash|Edit|Write|MultiEdit|NotebookEdit|mcp__.*Atlassian.*' "$(jq -r --arg c "\"$REPO/hooks/guard.sh\"" '.hooks.PreToolUse[]|select(.hooks[0].command==$c)|.matcher' "$S")" "matcher guard"
+assert_eq 'Bash|Edit|Write|MultiEdit|NotebookEdit|mcp__.*Atlassian.*' "$(jq -r --arg c "\"$A/hooks/guard.sh\"" '.hooks.PreToolUse[]|select(.hooks[0].command==$c)|.matcher' "$S")" "matcher guard"
 assert_eq yes "$([ -f "$S.bak-uiux-workflow" ] && echo yes || echo no)" "backup dibuat"
 assert_eq 0 "$(guard_n "$S.bak-uiux-workflow" PreToolUse)" "backup = isi asli"
 assert_eq 1 "$(grep -c '^# Agent workflow UI/UX' "$H/.claude/CLAUDE.md")" "instruksi global sekali"
-c=$(jq -r --arg c "\"$REPO/hooks/guard.sh\"" '.hooks.PreToolUse[]|select(.hooks[0].command==$c)|.hooks[0].command' "$S")
+c=$(jq -r --arg c "\"$A/hooks/guard.sh\"" '.hooks.PreToolUse[]|select(.hooks[0].command==$c)|.hooks[0].command' "$S")
 assert_eq 0 "$(echo '{"tool_name":"Read"}' | sh -c "$c" >/dev/null 2>&1; echo $?)" "perintah hook jalan lewat shell"
 
 # ---- bentrokan nama dengan workflow lain: berhenti tanpa mengubah apa pun ----
@@ -57,8 +58,8 @@ assert_eq 1 "$(guard_n "$H3/.codex/hooks.json" PreToolUse)" "codex hook sekali"
 assert_eq 1 "$(guard_n "$H3/.gemini/settings.json" BeforeTool)" "gemini hook sekali"
 assert_eq x "$(jq -r .theme "$H3/.gemini/settings.json")" "gemini setting lain tetap"
 assert_eq other "$(jq -r '.hooks.BeforeTool[0].hooks[0].command' "$H3/.gemini/settings.json")" "gemini hook lain tetap"
-assert_eq 1 "$(jq --arg c "\"$REPO/hooks/guard.sh\"" '[.hooks.preToolUse[]|select(.command==$c)]|length' "$H3/.cursor/hooks.json")" "cursor hook sekali"
-assert_eq yes "$(grep -q "\"$REPO/hooks/guard.sh\"" "$H3/.config/opencode/plugins/uiux-workflow-guard.js" && echo yes || echo no)" "opencode plugin menunjuk guard"
+assert_eq 1 "$(jq --arg c "\"$A/hooks/guard.sh\"" '[.hooks.preToolUse[]|select(.command==$c)]|length' "$H3/.cursor/hooks.json")" "cursor hook sekali"
+assert_eq yes "$(grep -q "\"$A/hooks/guard.sh\"" "$H3/.config/opencode/plugins/uiux-workflow-guard.js" && echo yes || echo no)" "opencode plugin menunjuk guard"
 for f in .claude/CLAUDE.md .codex/AGENTS.md .gemini/GEMINI.md .config/opencode/AGENTS.md; do
   assert_eq 1 "$(grep -c '^# Agent workflow UI/UX' "$H3/$f")" "instruksi sekali: $f"
 done
@@ -79,10 +80,9 @@ untracked=$(git -C "$P" status --porcelain --untracked-files=all | grep -v ' AGE
 assert_eq "" "$untracked" "project: file buatan installer di-exclude (kecuali AGENTS.md/GEMINI.md)"
 
 # ---- path repo berspasi ----
-R="$T/my repo"; mkdir -p "$R"; cp -R "$REPO/install.sh" "$REPO/hooks" "$REPO/skills" "$REPO/agents" "$REPO/templates" "$REPO/launchd" "$R/" 2>/dev/null
-rm -rf "$R/templates/design-repo/node_modules"
+R="$T/my repo"; mkdir -p "$R/adapters"; cp -R "$REPO/skills" "$REPO/agents" "$R/"; cp -R "$A" "$R/adapters/"
 H5="$T/home5"; mkdir -p "$H5"
-assert_exit 0 "install dari path berspasi" -- bash "$R/install.sh" --home "$H5" --no-launchd
+assert_exit 0 "install dari path berspasi" -- bash "$R/adapters/claude-code/install.sh" --home "$H5" --no-launchd
 c=$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$H5/.claude/settings.json")
 assert_eq 0 "$(echo '{"tool_name":"Read"}' | sh -c "$c" >/dev/null 2>&1; echo $?)" "path berspasi: hook jalan lewat shell"
 

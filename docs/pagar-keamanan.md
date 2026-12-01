@@ -1,5 +1,7 @@
 # Pagar keamanan
 
+> Halaman ini menjelaskan guard untuk coding agent (`adapters/claude-code/hooks/guard.sh`). Di runtime agentic, pagar yang sama dijalankan `PermissionPolicy` di dalam loop: lihat [Runtime](runtime.md#permission-model).
+
 **Selalu diblokir oleh guard** (juga di mode otonom, di semua coding agent yang hook-nya dipasang `install.sh`):
 - **Menulis ke kode aplikasi produksi**: edit file dan perintah git yang mengubah repo di folder yang terdaftar di `~/.agent-workflow/app-roots.txt` (diisi user, satu path per baris). Membaca tetap boleh.
 - Di repo prototipe (repo yang punya `tokens/` dan `prototypes/shared/`): push ke `main`/`master`, dan `gh pr merge` / `glab mr merge`.

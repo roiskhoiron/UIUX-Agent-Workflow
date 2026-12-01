@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Pasang agent workflow UI/UX untuk satu atau beberapa coding agent. Idempotent.
+# Adapter opsional: pasang workflow UI/UX ke coding agent (Claude Code, Codex, Gemini CLI, Cursor, OpenCode).
+# Runtime agentic (src/agent, perintah `agent`) TIDAK membutuhkan ini. Idempotent.
 #
 # Usage: install.sh [--agent LIST] [--scope global|project] [--project DIR] [--home DIR] [--force] [--no-launchd]
 #   --agent    claude,codex,gemini,cursor,opencode (pisah koma) atau all. Default: claude.
@@ -10,7 +11,8 @@
 #   --no-launchd  lewati job housekeeping macOS.
 # Tanpa --agent/--scope dan dijalankan di terminal → menu interaktif.
 set -euo pipefail
-REPO="$(cd "$(dirname "$0")" && pwd -P)"
+ADAPTER="$(cd "$(dirname "$0")" && pwd -P)"   # adapters/claude-code
+REPO="$(cd "$ADAPTER/../.." && pwd -P)"       # akar repo: skills/, agents/, bin/
 ALL_AGENTS="claude codex gemini cursor opencode"
 DEST="$HOME"; CUSTOM=0; AGENTS=''; SCOPE=''; PROJ=''; LAUNCHD=1; FORCE=0
 
@@ -23,7 +25,7 @@ while [ $# -gt 0 ]; do
     --project) PROJ="${2:?--project butuh folder}"; shift 2;;
     --force) FORCE=1; shift;;
     --no-launchd) LAUNCHD=0; shift;;
-    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
+    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) die "argumen tidak dikenal: $1 (lihat --help)";;
   esac
 done
@@ -65,7 +67,7 @@ if [ "$SCOPE" = project ]; then
 fi
 command -v jq >/dev/null || die "jq tidak ditemukan (brew install jq)"
 
-GUARD="$REPO/hooks/guard.sh"
+GUARD="$ADAPTER/hooks/guard.sh"
 GUARD_CMD="\"$GUARD\""
 BAK=bak-uiux-workflow
 NOTES=''
@@ -131,7 +133,7 @@ merge_hook() { # file event matcher
 }
 
 append_instructions() { # file [frontmatter untuk file baru]
-  local f=$1 T="$REPO/templates/agent-instructions.md"
+  local f=$1 T="$ADAPTER/templates/agent-instructions.md"
   [ -f "$T" ] || return 0
   mkdir -p "$(dirname "$f")"
   grep -qsE '^# Agent workflow UI/UX' "$f" && return 0
@@ -240,7 +242,7 @@ install_cursor() {
         else . + [{command:$cmd, matcher:$m}] end)' \
     --arg m 'Shell|Write|Delete' --arg cmd "$GUARD_CMD"
   if [ "$SCOPE" = global ]; then
-    note "Cursor: aturan global bukan file. Tempel isi templates/agent-instructions.md ke Cursor Settings → Rules → User Rules."
+    note "Cursor: aturan global bukan file. Tempel isi adapters/claude-code/templates/agent-instructions.md ke Cursor Settings → Rules → User Rules."
   else
     append_instructions "$PROJ/.cursor/rules/uiux-workflow.mdc" $'---\ndescription: Agent workflow UI/UX (UIUX-Agent-Workflow)\nalwaysApply: true\n---'
     exclude .cursor/rules/uiux-workflow.mdc; exclude .cursor/hooks.json
@@ -253,7 +255,7 @@ install_opencode() {
   mkdir -p "$OC/plugins"
   g=$(jq -cn --arg g "$GUARD" '$g')
   GUARD_JSON="$g" python3 -c 'import os,sys; print(open(sys.argv[1]).read().replace("__GUARD__", os.environ["GUARD_JSON"]), end="")' \
-    "$REPO/templates/opencode-guard.js" > "$OC/plugins/uiux-workflow-guard.js"
+    "$ADAPTER/templates/opencode-guard.js" > "$OC/plugins/uiux-workflow-guard.js"
   exclude .opencode/plugins/uiux-workflow-guard.js
   if [ "$SCOPE" = global ]; then append_instructions "$OC/AGENTS.md"; else append_instructions "$PROJ/AGENTS.md"; fi
 }
@@ -261,7 +263,7 @@ install_opencode() {
 for a in $AGENTS; do "install_$a"; echo "ok: $a ($SCOPE)"; done
 
 # ---------- housekeeping (per mesin, tidak tergantung agen) ----------
-P="$REPO/launchd/com.uiuxworkflow.housekeeping.plist"
+P="$ADAPTER/launchd/com.uiuxworkflow.housekeeping.plist"
 mkdir -p "$DEST/.agent-workflow/logs"
 if [ "$LAUNCHD" = 1 ] && [ -f "$P" ] && [ "$(uname -s)" = Darwin ]; then
   out="$DEST/Library/LaunchAgents/$(basename "$P")"

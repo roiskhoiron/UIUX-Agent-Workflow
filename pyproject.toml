@@ -1,0 +1,130 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uiux-agent-runtime"
+version = "1.0.0"
+description = "Self-contained agentic runtime for the UI/UX ticket workflow. The harness is owned; the model is swappable."
+requires-python = ">=3.11"
+# The core has no runtime dependencies: the specs are parsed with the standard library (tomllib, re).
+dependencies = []
+
+[project.optional-dependencies]
+# anthropic: official client for the default ModelPort adapter (timeouts, typed transient errors).
+# Imported only in agent.integration.infrastructure.
+anthropic = ["anthropic>=0.40"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "import-linter>=2.0"]
+
+[project.scripts]
+agent = "agent.interfaces.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/runtime"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests/runtime"]
+extend-exclude = ["templates", "adapters"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
+strict = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["anthropic", "anthropic.*"]
+ignore_missing_imports = true
+
+[tool.importlinter]
+root_package = "agent"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "workflow: infrastructure -> application -> domain"
+type = "layers"
+layers = ["agent.workflow.infrastructure", "agent.workflow.application", "agent.workflow.domain"]
+
+[[tool.importlinter.contracts]]
+name = "execution: infrastructure -> application -> domain"
+type = "layers"
+layers = ["agent.execution.infrastructure", "agent.execution.application", "agent.execution.domain"]
+
+[[tool.importlinter.contracts]]
+name = "governance: infrastructure -> application -> domain"
+type = "layers"
+layers = ["agent.governance.infrastructure", "agent.governance.application", "agent.governance.domain"]
+
+[[tool.importlinter.contracts]]
+name = "integration: infrastructure -> application -> domain"
+type = "layers"
+layers = ["agent.integration.infrastructure", "agent.integration.application", "agent.integration.domain"]
+
+[[tool.importlinter.contracts]]
+name = "domain imports no other layer and no interface"
+type = "forbidden"
+source_modules = ["agent.workflow.domain", "agent.execution.domain", "agent.governance.domain", "agent.integration.domain", "agent.shared"]
+forbidden_modules = [
+  "agent.workflow.application", "agent.workflow.infrastructure",
+  "agent.execution.application", "agent.execution.infrastructure",
+  "agent.governance.application", "agent.governance.infrastructure",
+  "agent.integration.application", "agent.integration.infrastructure",
+  "agent.interfaces",
+]
+
+[[tool.importlinter.contracts]]
+name = "application imports no infrastructure and no interface"
+type = "forbidden"
+source_modules = ["agent.workflow.application", "agent.execution.application", "agent.governance.application", "agent.integration.application"]
+forbidden_modules = [
+  "agent.workflow.infrastructure", "agent.execution.infrastructure",
+  "agent.governance.infrastructure", "agent.integration.infrastructure", "agent.interfaces",
+]
+
+[[tool.importlinter.contracts]]
+name = "no context imports another context's domain"
+type = "forbidden"
+source_modules = ["agent.workflow"]
+forbidden_modules = ["agent.execution.domain", "agent.governance.domain", "agent.integration.domain"]
+
+[[tool.importlinter.contracts]]
+name = "execution stays out of other domains"
+type = "forbidden"
+source_modules = ["agent.execution"]
+forbidden_modules = ["agent.workflow.domain", "agent.governance.domain", "agent.integration.domain"]
+
+[[tool.importlinter.contracts]]
+name = "governance stays out of other domains"
+type = "forbidden"
+source_modules = ["agent.governance"]
+forbidden_modules = ["agent.workflow.domain", "agent.execution.domain", "agent.integration.domain"]
+
+[[tool.importlinter.contracts]]
+name = "integration stays out of other domains"
+type = "forbidden"
+source_modules = ["agent.integration"]
+forbidden_modules = ["agent.workflow.domain", "agent.execution.domain", "agent.governance.domain"]
+
+[[tool.importlinter.contracts]]
+name = "nothing imports the interfaces"
+type = "forbidden"
+source_modules = ["agent.workflow", "agent.execution", "agent.governance", "agent.integration", "agent.shared"]
+forbidden_modules = ["agent.interfaces"]
+
+[[tool.importlinter.contracts]]
+name = "provider SDK only in integration.infrastructure"
+type = "forbidden"
+source_modules = [
+  "agent.workflow", "agent.execution", "agent.governance", "agent.shared", "agent.interfaces",
+  "agent.integration.domain", "agent.integration.application",
+]
+forbidden_modules = ["anthropic"]

@@ -16,6 +16,7 @@ Status: **v1, kerangka lengkap**, siap uji coba di tiket nyata. Nama 38 skill kh
 7. [Pasang](docs/pasang.md)
 8. [Masalah umum](docs/masalah-umum.md)
 9. [Rancangan dan keputusan](docs/design-summary.md): yang diputuskan, yang masih terbuka
+10. Runtime agentic (dalam pengerjaan di branch `develop`): [rencana migrasi](docs/agentic-migration-plan.md), [glosarium](docs/glossary.md), [peta konteks](docs/context-map.md)
 
 ## Mulai cepat
 

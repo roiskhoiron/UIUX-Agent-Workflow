@@ -70,11 +70,13 @@ adapters/claude-code/              optional harness adapter (install.sh, hooks, 
 | Phase | Content | Status |
 | --- | --- | --- |
 | 0 | Audit, glossary, context map, this plan | done |
-| 1 | Domain model, pure, with invariant tests | pending |
-| 2 | Ports, use cases, the agent loop, orchestration | pending |
-| 3 | Adapters: model, tools, spec loaders, repositories, local platforms, security | pending |
-| 4 | CLI, observability, evals, CI | pending |
-| 5 | Docs, harness adapter folder, README, changelog | pending |
+| 1 | Domain model, pure, with invariant tests | done |
+| 2 | Ports, use cases, the agent loop, orchestration | done |
+| 3 | Adapters: model, tools, spec loaders, repositories, local platforms, security | done |
+| 4 | CLI, observability, evals, CI | done |
+| 5 | Docs, harness adapter folder, README, changelog | done |
+
+All five phases are done; what was left out on purpose is in `known-gaps.md`.
 
 ## 6. Risks and assumptions
 

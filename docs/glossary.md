@@ -20,13 +20,18 @@ between the two. A class or method in `src/agent/` uses the **code name**; a spe
 | `FlowStep` | langkah | One skill executed by one role inside a flow | `skillset.md` flow table |
 | `Handoff` | hasil langkah yang diserahkan ke peran berikutnya | What a role returns when its step ends: status, summary, outputs, artifacts, next role. **Not** the "halaman handover" (the developer hand-over page), which is an artifact | `agents/*.md` ("Lapor ke SPV: …") |
 | `HandoffStatus` | Siap / Butuh jawaban / Tidak bisa | `selesai`, `butuh_jawaban`, `gagal` | `agents/planner.md` |
+| `Catalog` | (seluruh spesifikasi yang termuat) | Roles, skills, and flows loaded from the specs | `agents/`, `skills/` |
+| `RoleAssignment` | tugas untuk satu peran | One role, one skill, one ticket: what the workflow hands to execution | `agents/spv.md` ("bagi kerja") |
 
 ## Governance context
 
 | Code name | Spec term | Meaning | Source in specs |
 | --- | --- | --- | --- |
 | `Gate` | gerbang; "berhenti dan tanya" | A point where the run pauses until a human decides | `rules.md` → Selalu berhenti dan tanya; `agents/spv.md` ("tiga gerbang manusia") |
-| `GateKind` | (jenis gerbang) | `arah-konsep`, `token-komponen-bersama`, `situs-publik`, `pertanyaan`, `eskalasi`, `tulis` | same |
+| `Gate.kind` | (jenis gerbang) | A plain string: `arah-konsep`, `token-komponen-bersama`, `situs-publik`, `pertanyaan`, `eskalasi`, `tulis` | same |
+| `GateSpec` | (gerbang di sebuah langkah) | A gate a flow requires before a step may start; set in `agent.toml` | `agents/spv.md` |
+| `ApprovalRule` | "berhenti dan tanya" untuk token dan komponen bersama | Paths whose writing needs a human | `rules.md` |
+| `RolePolicy` | batas satu peran | Tools, write paths, and commands of one role | `agents/*.md` → Tidak boleh |
 | `Approval` | izin; persetujuan | A human decision on a gate: who, when, note | `rules.md` |
 | `PermissionPolicy` | pagar; "Tidak boleh" | What a role may do: tools, paths, commands. Deny by default | `rules.md` → Selalu diblokir; `agents/*.md` → Tidak boleh |
 | `PathScope` | batas berkas | The paths a role may read or write | `agents/prototyper.md`, `agents/qa.md` |
@@ -37,6 +42,7 @@ between the two. A class or method in `src/agent/` uses the **code name**; a spe
 | --- | --- |
 | `Run` | One role executing one skill for one ticket: a single agent loop from start to a stop reason |
 | `Step` | One iteration of the loop: one model response plus the tool calls it asked for and their results |
+| `Turn` | One model response and the tool results gathered for it so far; becomes a `Step` once complete |
 | `ToolCall` / `ToolResult` | A tool request from the model and what the runtime returned |
 | `TokenBudget` | The token ceiling of a run |
 | `StopReason` | Why a run stopped: `completed`, `max_steps`, `token_budget`, `gate_pending`, `policy_denied`, `fatal_error` |

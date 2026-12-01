@@ -57,6 +57,11 @@ class AnthropicModelAdapter:
         return self._client.messages.create(**params)
 
 
+def create(settings: ModelSettings) -> AnthropicModelAdapter:
+    """Entry point looked up by provider name (see providers.py)."""
+    return AnthropicModelAdapter(settings)
+
+
 def _client(settings: ModelSettings) -> Any:
     try:
         import anthropic

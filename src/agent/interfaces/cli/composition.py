@@ -20,7 +20,7 @@ from agent.governance.infrastructure.policy_loader import load_policy
 from agent.integration.application.settings import ConfigError, Settings
 from agent.integration.domain.redaction import NetworkAllowlist, Redactor
 from agent.integration.infrastructure.local_platforms import LocalDocsPlatform, LocalTicketPlatform
-from agent.integration.infrastructure.providers import PROVIDERS, make_model
+from agent.integration.infrastructure.providers import make_model
 from agent.integration.infrastructure.toml_config import check_settings, load_settings
 from agent.shared.kernel import Clock, RunId
 from agent.workflow.application.ports import Catalog, OrchestrationSettings
@@ -166,8 +166,6 @@ def _settings(config_path: Path, provider: str | None) -> Settings:
     settings = load_settings(config_path)
     if provider is None:
         return settings
-    if provider not in PROVIDERS:
-        raise ConfigError([f"--provider '{provider}' tidak dikenal (ada: {', '.join(PROVIDERS)})"])
     settings = replace(settings, model=replace(settings.model, provider=provider))
     problems = check_settings(settings)
     if problems:

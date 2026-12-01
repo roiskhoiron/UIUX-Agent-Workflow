@@ -177,7 +177,7 @@ def test_settings_problems_are_all_reported_at_once(tmp_path):
     with pytest.raises(ConfigError) as error:
         load_settings(path)
     text = "\n".join(error.value.problems)
-    for expected in ("runtime.hantu: kunci tidak dikenal", "runtime.max_steps harus lebih dari 0", "default_size harus", "provider 'lain'",
+    for expected in ("runtime.hantu: kunci tidak dikenal", "runtime.max_steps harus lebih dari 0", "default_size harus", "model.provider 'lain' tidak punya adapter",
                      "model.model kosong", "harus https", "tidak ada di network.allowed_hosts", "effort 'super'", "model.fallbacks",
                      "timeout_seconds: tipe nilai salah", "hanya punya adapter 'local'", "harus path relatif"):  # fmt: skip
         assert expected in text
@@ -206,3 +206,40 @@ def test_default_model_settings_follow_the_config(settings):
     )
     assert settings.model.input_per_mtok == 4.0 and settings.model.fallbacks == "default"
     assert "ANTHROPIC_API_KEY" in settings.secret_env
+
+
+def test_swapping_the_provider_is_one_adapter_module_and_one_config_value(monkeypatch):
+    """Acceptance: a new provider needs a module named <provider>_model with create(), and nothing else."""
+    import sys
+    import types
+    from dataclasses import replace
+    from importlib.machinery import ModuleSpec
+
+    from agent.execution.application.ports import ModelRequest, ModelResponse
+    from agent.integration.application.settings import ModelSettings
+    from agent.integration.domain.redaction import NetworkAllowlist
+    from agent.integration.infrastructure import providers
+    from agent.integration.infrastructure.toml_config import check_settings
+
+    class Lain:
+        def __init__(self, settings):
+            self.model = settings.model
+
+        def complete(self, request: ModelRequest) -> ModelResponse:
+            return ModelResponse(text=f"dari {self.model}")
+
+    name = "agent.integration.infrastructure.lain_model"
+    module = types.ModuleType(name)
+    module.__spec__ = ModuleSpec(name, loader=None)
+    module.create = Lain
+    monkeypatch.setitem(sys.modules, name, module)
+
+    settings = ModelSettings(provider="lain", model="model-lain", base_url="https://api.lain.contoh")
+    model = providers.make_model(settings, NetworkAllowlist(frozenset({"api.lain.contoh"})))
+    assert model.complete(ModelRequest("s", (), (), 10)).text == "dari model-lain"
+    full = replace(load_settings(REPO / "agent.toml"), model=settings, allowed_hosts=frozenset({"api.lain.contoh"}))
+    assert check_settings(full) == []
+    with pytest.raises(ConfigError, match="tidak ada di network.allowed_hosts"):
+        providers.make_model(settings, NetworkAllowlist(frozenset()))
+    assert providers.provider_exists("fake") and providers.provider_exists("anthropic")
+    assert not providers.provider_exists("tidak_ada") and not providers.provider_exists("../x")

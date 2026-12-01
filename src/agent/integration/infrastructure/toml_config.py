@@ -15,8 +15,8 @@ from agent.integration.application.settings import (
     RuntimeSettings,
     Settings,
 )
+from agent.integration.infrastructure.providers import provider_exists
 
-PROVIDERS = ("anthropic", "fake")
 EFFORTS = ("", "low", "medium", "high", "xhigh", "max")
 
 
@@ -49,8 +49,8 @@ def load_settings(path: Path) -> Settings:
 
 def check_settings(s: Settings) -> list[str]:
     problems = []
-    if s.model.provider not in PROVIDERS:
-        problems.append(f"model.provider '{s.model.provider}' tidak dikenal (ada: {', '.join(PROVIDERS)})")
+    if not provider_exists(s.model.provider):
+        problems.append(f"model.provider '{s.model.provider}' tidak punya adapter ({s.model.provider}_model.py)")
     if s.model.provider != "fake":
         if not s.model.model:
             problems.append("model.model kosong: sebut id model di agent.toml")

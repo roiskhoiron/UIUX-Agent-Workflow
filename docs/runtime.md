@@ -142,7 +142,7 @@ never the runtime's.
 | A skill | Add `skills/<name>/SKILL.md` with a `**Peran (tim):**` line, and list it in the flow table of `skills/_shared/skillset.md` |
 | A gate | `[[flows.<flow>.gates]]` with `before`, `kind`, `reason`, optional `sizes` and `when` |
 | A tool | A `Tool(name, description, input_schema, executor, writes)` registered in `interfaces/cli/composition.py`; add the name to `KNOWN_TOOLS` and to the roles that may use it |
-| A model provider | One adapter implementing `ModelPort` in `integration/infrastructure/`, one entry in `providers.py`, then `model.provider` in `agent.toml` |
+| A model provider | One adapter module `integration/infrastructure/<name>_model.py` with `create(settings) -> ModelPort`, then `model.provider = "<name>"` in `agent.toml`. Nothing else changes |
 | A ticket or docs platform | One adapter implementing `TicketPlatformPort` or `DocsPlatformPort`, selected by `ticket_platform.kind` |
 
 After any change: `ruff check . && mypy && lint-imports && pytest && agent validate-config && agent eval`.

@@ -1,0 +1,42 @@
+# CI for the agentic runtime and for the spec-side tooling.
+name: CI
+on:
+  push:
+    branches: [master, main, develop]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install -e ".[dev,anthropic]"
+      - name: Ruff
+        run: ruff check . && ruff format --check src tests/runtime
+      - name: Mypy
+        run: mypy
+      - name: Layer and context contracts (import-linter)
+        run: lint-imports
+      - name: Tests
+        run: pytest
+      - name: Config and specs load
+        run: agent validate-config
+      - name: Evals (scripted fake model)
+        run: agent eval
+  specs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Spec, installer, guard, and prototype tooling tests
+        run: bash tests/run.sh
